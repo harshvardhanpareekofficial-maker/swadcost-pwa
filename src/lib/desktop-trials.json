@@ -2,13 +2,13 @@
   "windows": {
     "kind": "windows-trial",
     "publicationAuthorized": true,
-    "status": "Windows trial",
-    "size": "412 MB ZIP",
-    "button": "Download Windows trial",
-    "setup": "Extract the ZIP, run Install Gate Desk.cmd once, then open the desktop shortcut. In Account & Plans, choose Connect factory CCTV → Find my recorder. Runtime, dependencies and experimental bag model included.",
-    "description": "2 November trial with owner-approved recorder discovery over the factory network. Software and packaged-app checks passed; actual recorder discovery, clean-PC use, phones and factory counting remain unverified. Not a final factory release.",
-    "url": "https://github.com/harshvardhanpareekofficial-maker/swadcost-pwa/releases/download/gate-desk-desktop-trials-20261024/GateDesk-Windows-Camera-Discovery-Trial-20261102.zip",
-    "sha256": "3f65de0770a9a7cd8b275a787c099262950d41ece0da029ced189c8a5a483fec"
+    "status": "Windows installer trial",
+    "size": "369 MB EXE",
+    "button": "Download Windows installer",
+    "setup": "Download and open Gate Desk Setup, then click Install. Runtime, dependencies and the experimental bag model are included. Open Gate Desk, sign in and allow the camera search. Join the same network as your recorder; its login may be required.",
+    "description": "14 November installer trial with automatic owner camera-setup guidance. This installer is unsigned, so Windows may show an unknown-publisher warning. Factory recorder discovery, counting and phone connections still need verification. Not a final factory release. Automatic live counting is not enabled by this installer.",
+    "url": "https://github.com/harshvardhanpareekofficial-maker/swadcost-pwa/releases/download/gate-desk-desktop-trials-20261024/GateDesk-Windows-Setup-20261114.exe",
+    "sha256": "44ae08f3ec3c7d909e2a32a2623125b3ae7884e9a9dbf83a8ea78b30bb40a3a3"
   },
   "macos": {
     "kind": "mac-qualification",

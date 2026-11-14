@@ -40,6 +40,15 @@ describe('authorized trial downloads', () => {
   it.each(['https://example.com/file.zip', 'https://github.com/another-owner/project/releases/download/v1/a.zip', 'https://github.com/harshvardhanpareekofficial-maker/swadcost-pwa/releases/download/v1/a.zip?token=secret'])('rejects an unexpected destination %s', url => {
     expect(authorizedTrialDownload({ ...trials.windows, url })).toBeNull()
   })
+  it('permits Windows installers and legacy ZIPs while keeping platform boundaries', () => {
+    const base = 'https://github.com/harshvardhanpareekofficial-maker/swadcost-pwa/releases/download/test/GateDesk'
+    expect(authorizedTrialDownload({ ...trials.windows, url: base + '.exe' })?.href).toBe(base + '.exe')
+    expect(authorizedTrialDownload({ ...trials.windows, url: base + '.zip' })?.href).toBe(base + '.zip')
+    expect(authorizedTrialDownload({ ...trials.macos, url: base + '.exe' })).toBeNull()
+    expect(authorizedTrialDownload({ ...trials.android, url: base + '.exe' })).toBeNull()
+    expect(authorizedTrialDownload({ ...trials.windows, url: base + '.cmd' })).toBeNull()
+    expect(authorizedTrialDownload({ ...trials.windows, url: base + '.exe.zip?download=1' })).toBeNull()
+  })
 })
 
 

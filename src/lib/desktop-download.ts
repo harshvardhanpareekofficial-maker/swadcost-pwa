@@ -28,8 +28,11 @@ export function authorizedTrialDownload(trial: {
       || !/^[a-f0-9]{64}$/.test(trial.sha256)) return null
   try {
     const url = new URL(trial.url)
+    const extensionAllowed = trial.kind === 'android-dev' ? url.pathname.endsWith('.apk')
+      : trial.kind === 'windows-trial' ? /\.(zip|exe)$/.test(url.pathname)
+      : url.pathname.endsWith('.zip')
     return url.origin === 'https://github.com' && !url.username && !url.password
       && url.pathname.startsWith('/harshvardhanpareekofficial-maker/swadcost-pwa/releases/download/')
-      && url.pathname.endsWith(trial.kind === 'android-dev' ? '.apk' : '.zip') && !url.search && !url.hash ? url : null
+      && extensionAllowed && !url.search && !url.hash ? url : null
   } catch { return null }
 }
