@@ -20,7 +20,14 @@ function prepare(d){
  if(ranked.length!==d.eligible||ranked.length<5||
     ranked.some((s,i)=>s.rank!==i+1||!Number.isFinite(s.score)||s.score<0||s.score>100)||
     new Set(ranked.map(s=>s.key)).size!==ranked.length)throw Error('Incomplete or inconsistent daily stock rankings.');
- d.picks=ranked.slice(0,5);
+ // The frozen paper list can skip a third returning name without changing its score.
+ const selected=d.shortlist??ranked.slice(0,5).map(s=>s.key);
+ const repeats=d.repeated??[];
+ if(!Array.isArray(selected)||selected.length!==5||new Set(selected).size!==5||
+    !Array.isArray(repeats)||repeats.length>2||repeats.some(k=>!selected.includes(k)))
+   throw Error('Invalid daily shortlist.');
+ d.picks=selected.map(key=>ranked.find(s=>s.key===key));
+ if(d.picks.some(s=>!s))throw Error('Shortlisted stock missing from today’s ranking.');
  for(const s of d.picks){
    s.bars=mapHistory(d,s,d.featured[s.key]);
    if(!s.bars.length)throw Error('Could not verify closing prices.')
