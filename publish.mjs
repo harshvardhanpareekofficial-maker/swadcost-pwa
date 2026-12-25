@@ -20,6 +20,7 @@ const files=[
   "news.woff2",
   "robots.txt",
   "cloud.js",
+  "quotes.js",
   "account.js",
   "after-the-bell.mp4",
   "after-the-bell.jpg",
@@ -30,7 +31,7 @@ const files=[
   "views.js"
 ];
 const data=JSON.parse(readFileSync('site/edition.json','utf8'));
-if(data.unique!==data.stocks.length||!data.asof||data.stocks.some(s=>'price' in s||'bars' in s||'fin' in s))throw Error('Invalid public edition');
+if(data.unique!==data.stocks.length||!data.asof||data.stocks.some(s=>!Number.isFinite(s.close)||s.close<=0||'bars' in s||'fin' in s)||Object.keys(data.featured).length!==5||data.stocks.slice(0,5).some(s=>data.featured[s.key].at(-1)[4]!==s.close))throw Error('Invalid public edition');
 if(existsSync('dist')&&readdirSync('dist').some(x=>!files.includes(x)&&!['cctv-counter','calculator','404.html','launch'].includes(x)))throw Error('Use a clean build folder');
 mkdirSync('dist',{recursive:true});
 for(const name of files)copyFileSync('site/'+name,'dist/'+name);
