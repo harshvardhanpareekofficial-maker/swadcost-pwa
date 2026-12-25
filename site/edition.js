@@ -12,25 +12,25 @@ function chartLink(){
 function editionChart(){
  const r=S;
  return `<div class="stocktop"><div><div class="company"><h2>${esc(r.name)}</h2>${pill(r.ex,'quiet')}${icon('star','star','Toggle watchlist',watch.has(r.key)?'saved':'')}</div>
- <div class="quote"><b>${fmt(r.score,1)}</b><span class="${tone(r.delta)}">${r.delta!=null?points(r.delta)+' pts':''}</span></div></div>
+ <div class="quote">${quoteRow(r)}</div><div id="quote-time">${priceTime(r)}</div></div>
  <div class="row charticons">${act('journal',I('notebook-pen',16)+'<span>Notes</span>','journal','aria-label="Notes"')}${chartLink()}${icon('expand','maximize-2','Expand or restore chart')}</div></div>
  <div class="graphbar"><div class="periods">${['1W','1M','2M','3M'].map(k=>act('period',k,k===chartState.period?'active':'',`data-val="${k}"`)).join('')}</div>
  ${act('layers',I('sliders-horizontal',14)+' Indicators','layers')}</div>
- <div id="plot"></div><div class="legend"><span><i class="sample priceline"></i>Signal score</span>${chartState.trend?'<span><i class="sample trend"></i>Trend line</span>':''}${chartState.avg?'<span><i class="sample avg"></i>SMA 20</span>':''}<span><i class="sample vol"></i>Volume score</span><small>${esc(r.sym)} · / 100</small></div>`
+ <div id="plot"></div><div class="legend"><span><i class="sample priceline"></i>Price (₹)</span>${chartState.trend?'<span><i class="sample trend"></i>Trend line</span>':''}${chartState.avg?'<span><i class="sample avg"></i>SMA 20</span>':''}<span><i class="sample vol"></i>Volume</span><small>${esc(r.sym)}</small></div>`
 }
 function editionPage(detail=false){
  const countStrong=Object.values(S.without||{}).filter(x=>x<=5).length;
  const lead=detail?backlink()+`<div class="bighead"><div><span class="mono copper">${esc(S.sym)} &nbsp; / &nbsp; ${S.ex} &nbsp; / &nbsp; ${day(M.asof,true)}</span><h1>${esc(S.name)}</h1></div></div>`:
  topbar('Market overview')+`<div class="launchlinks editionbar">${pulseLink()}<button data-page="Results" class="quick hold">Model results · On hold ${I('arrow-up-right',15)}</button></div>`+editionSummary();
  const picks=`<section class="panel picks">${title('Paper shortlist',pill('5 / '+M.eligible,'quiet'))}
- <div class="choices">${M.picks.map((p,i)=>`<button class="pick ${S.key===p.key?'active':''}" data-stock="${esc(p.key)}"><span class="rankno">0${i+1}</span>${badge(p)}<div class="names"><strong>${esc(p.sym)}</strong><small>${esc(p.name)}</small></div>${spark(p.path.filter(v=>v!=null).slice(-22),p.delta>=0?green:red,55,28)}<div class="price"><b data-sym="${esc(p.sym)}">${fmt(p.score,1)}</b><small class="${tone(p.delta)}">${points(p.delta)}</small></div></button>`).join('')}</div>
+ <div class="choices">${M.picks.map((p,i)=>`<button class="pick ${S.key===p.key?'active':''}" data-stock="${esc(p.key)}"><span class="rankno">0${i+1}</span>${badge(p)}<div class="names"><strong>${esc(p.sym)}</strong><small>${esc(p.name)}</small></div><span class="mini-price">${smallChart(p)}</span><div class="price" title="${priceTime(p)}"><span class="mobile-sym">${esc(p.sym)}</span><b>${money(currentPrice(p))}</b><small class="${tone(priceChange(p))}">${pc(priceChange(p))}</small><span class="asof-mark">${latestQuote(p)?india(latestQuote(p).time).slice(11,19):'Close'}</span></div></button>`).join('')}</div>
  <button class="explore" data-page="Explorer">Explore all stocks ${I('arrow-right',15)}</button></section>`;
  app.innerHTML=lead+`<div class="${detail?'detailgrid':'grid'}">${detail?'':picks}<section class="panel chart" id="chart">${editionChart()}</section>${scoreCard()}
- <section class="panel smallpanel tech">${title('Signal history')}<div class="pairs">${row('Previous score',fmt(S.previous,1))+row('Five-session change',points(S.five))+row('Scores available',S.bars.length+' / '+M.dates.length)}</div><div class="tags">${S.patterns.map(p=>pill(esc(p),'mint')).join('')}</div></section>
+ <section class="panel smallpanel tech">${title('Signal history')}<div class="pairs">${row('Previous score',fmt(S.previous,1))+row('Five-session change',points(S.five))+row('Scores available',S.path.filter(v=>v!=null).length+' / '+M.dates.length)}</div><div class="tags">${S.patterns.map(p=>pill(esc(p),'mint')).join('')}</div></section>
  <section class="panel smallpanel"><div class="paneltitle"><h2>Rank stability</h2>${I('list-filter',16)}</div><p>${S.rank?`${esc(S.sym)} stays in the top five in <b>${countStrong} of 5</b> tests. Each test removes a different scoring factor from every candidate.`:esc(S.flags.join(' · ')||'No rank available.')}</p>
  ${S.rank?act('stress','Inspect the rankings '+I('arrow-right',14),'textbtn'):''}</section>
  <section class="panel smallpanel">${title('Research links')}<div class="pubrefs">${href('https://www.screener.in/company/'+encodeURIComponent(S.ex==='BSE'?S.key.slice(2):S.sym)+'/','Screener financials')+href('https://www.tradingview.com/chart/?symbol='+encodeURIComponent(S.ex+':'+S.sym),'TradingView prices')}</div></section>
- </div>${levels()}<footer><span>Scores out of 100 · Changes in points · No orders placed</span>${act('settings','Sources & settings '+I('arrow-up-right',14))}</footer>`;
+ </div>${levels()}<footer><span>Prices in ₹ · Signal scores out of 100 · No orders placed</span>${act('settings','Sources & settings '+I('arrow-up-right',14))}</footer>`;
  attachGraph(S)
 }
 function publicTable(){
@@ -38,7 +38,7 @@ function publicTable(){
  const sort=filter.sort;rows.sort((a,b)=>a[sort]==null?(b[sort]==null?0:1):b[sort]==null?-1:(filter.asc?1:-1)*(sort==='sym'?a.sym.localeCompare(b.sym):a[sort]-b[sort]));
  const nt=Math.max(1,Math.ceil(rows.length/30));filter.p=Math.min(nt-1,Math.max(0,filter.p));
  $('#stocktable').innerHTML=`<div class="subhead"><span>${count(rows.length)} equities · Score changes in points</span><div class="row">${icon('prev','chevron-left','Previous stocks')}${filter.p+1} / ${nt}${icon('next','chevron-right','Next stocks')}</div></div>
- <div class="scroll"><table><thead><tr><th></th>${Object.entries({sym:'Stock',rank:'Rank',score:'Score',delta:'1 day',five:'5 days'}).map(([k,v])=>`<th>${act('sort',v+(k===sort?(filter.asc?' ↑':' ↓'):''),'',`data-val="${k}"`)}</th>`).join('')}<th>Signals</th></tr></thead><tbody>${rows.slice(filter.p*30,(filter.p+1)*30).map(r=>`<tr data-stock="${esc(r.key)}"><td>${act('watch',I('star',16),watch.has(r.key)?'saved':'',`data-val="${esc(r.key)}" aria-label="Toggle watchlist"`)}</td><td><button class="row" data-stock="${esc(r.key)}">${badge(r)}<div class="names"><b>${esc(r.sym)}</b><small>${r.ex} · ${esc(r.name)}</small></div></button></td><td>${r.rank||'—'}</td><td>${pill(fmt(r.score,1),r.rank?'mint':'quiet')}</td><td class="${tone(r.delta)}">${points(r.delta)}</td><td class="${tone(r.five)}">${points(r.five)}</td><td>${esc(r.patterns.slice(0,2).join(' · ')||'—')}</td></tr>`).join('')}</tbody></table></div>${rows.length?'':`<div class="empty">${!watch.size&&page==='Watchlist'?'Star any stock to save it here.':'No matching stocks.'}${act('search','Search stocks','btn')}</div>`}`;
+ <div class="scroll"><table><thead><tr><th></th>${Object.entries({sym:'Stock',rank:'Rank',close:'Close (₹)',score:'Signal / 100',delta:'1 day',five:'5 days'}).map(([k,v])=>`<th>${act('sort',v+(k===sort?(filter.asc?' ↑':' ↓'):''),'',`data-val="${k}"`)}</th>`).join('')}<th>Signals</th></tr></thead><tbody>${rows.slice(filter.p*30,(filter.p+1)*30).map(r=>`<tr data-stock="${esc(r.key)}"><td>${act('watch',I('star',16),watch.has(r.key)?'saved':'',`data-val="${esc(r.key)}" aria-label="Toggle watchlist"`)}</td><td><button class="row" data-stock="${esc(r.key)}">${badge(r)}<div class="names"><b>${esc(r.sym)}</b><small>${r.ex} · ${esc(r.name)}</small></div></button></td><td>${r.rank||'—'}</td><td>${money(r.close)}</td><td>${pill(fmt(r.score,1),r.rank?'mint':'quiet')}</td><td class="${tone(r.delta)}">${points(r.delta)}</td><td class="${tone(r.five)}">${points(r.five)}</td><td>${esc(r.patterns.slice(0,2).join(' · ')||'—')}</td></tr>`).join('')}</tbody></table></div>${rows.length?'':`<div class="empty">${!watch.size&&page==='Watchlist'?'Star any stock to save it here.':'No matching stocks.'}${act('search','Search stocks','btn')}</div>`}`;
  icons()
 }
 function editionResults(){
@@ -57,9 +57,9 @@ function editionInfo(){
 function webMethod(){
  modalView(dialogHead('Signal scores')+`<p>Strata combines trend, momentum, trading volume, price structure and available fundamentals. Scores run from zero to 100. Higher values mean closer alignment with the screen.</p>
  <p>Liquidity, volatility, continuity and momentum checks decide which stocks can be ranked. The stress test drops one input at a time and ranks the same candidates again.</p>
- <p>The scanner combines historical data, lagged ownership and available financial reports. Only sessions with a score appear on the chart.</p>
+ <p>The scanner combines historical data, lagged ownership and available financial reports. The share price chart uses exchange closes. The signal score is rated out of 100.</p>
  <p>Scores are not probabilities. Strata places no trades. The model comparison remains on hold.</p>`)
 }
 function editionLayers(){
- modalView(dialogHead('Score indicators')+Object.entries({trend:'Linear trend line',avg:'20-observation moving average'}).map(([k,t])=>`<label class="check"><input type="checkbox" id="opt-${k}" ${chartState[k]?'checked':''}>${t}</label>`).join('')+`<p>The curve is green above the first visible score and red below it. The bars show the volume factor on a scale from 0 to 100.</p>${act('apply','Apply indicators','primary')}`)
+ modalView(dialogHead('Price indicators')+Object.entries({trend:'Linear trend line',avg:'20-observation moving average'}).map(([k,t])=>`<label class="check"><input type="checkbox" id="opt-${k}" ${chartState[k]?'checked':''}>${t}</label>`).join('')+`<p>The curve is green above the first visible price and red below it. Each bar represents trading volume in shares.</p>${act('apply','Apply indicators','primary')}`)
 }

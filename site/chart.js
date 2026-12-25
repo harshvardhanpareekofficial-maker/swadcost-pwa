@@ -26,13 +26,13 @@ let observer,chartState={period:'2M',type:'line',trend:true,box:false,avg:false,
 function attachGraph(r){
  if(observer)observer.disconnect();
  const el=document.querySelector('#plot');if(!el)return;
- if(!r.bars?.length){el.innerHTML='<p class="chartempty">Too few observations for a score history.</p>';return}
+ if(!r.bars?.length){el.innerHTML='<p class="chartempty">Price history is unavailable for this session.</p>';return}
  observer=new ResizeObserver(()=>graph(el,r));observer.observe(el);
 }
 function graph(el,r){
  const W=Math.floor(el.clientWidth),H=Math.floor(el.clientHeight);if(W<170||H<110)return;
- let st=chartState,bars=r.bars.slice(-spans[st.period]),n=bars.length,cs=bars.map(b=>b[4]),last=cs[n-1],start=cs[0],positive=last>=start,col=positive?green:red,line=st.type==='line';
- const width=W-64,left=8,edge=width-10,top=13,bottom=Math.floor(H*.745),vbottom=H-24;
+ let st=chartState,history=priceBars(r),bars=history.slice(-spans[st.period]),n=bars.length,cs=bars.map(b=>b[4]),last=cs[n-1],start=cs[0],positive=last>=start,col=positive?green:red,line=st.type==='line';
+ const tagWidth=Math.max(60,13+money(last).length*6.9),width=W-tagWidth-4,left=8,edge=width-10,top=13,bottom=Math.floor(H*.745),vbottom=H-24;
  const x=i=>n<2?(edge+left)/2:left+i*(edge-left)/(n-1)
  let extras=st.levels&&r.plan?[r.plan.target,r.plan.stop]:[];
  if(st.box)extras.push(...r.box);
@@ -47,13 +47,13 @@ function graph(el,r){
    if(values.length>=2)extras.push(...values)
  }
  const prices=line?cs:bars.flatMap(b=>[b[2],b[3]]);
- let avg=cs.map((c,i)=>{const j=r.bars.length-n+i;return j<19?null:r.bars.slice(j-19,j+1).reduce((a,b)=>a+b[4],0)/20})
+ let avg=cs.map((c,i)=>{const j=history.length-n+i;return j<19?null:history.slice(j-19,j+1).reduce((a,b)=>a+b[4],0)/20})
  if(st.avg)extras.push(...avg.filter(t=>t!=null));
  let hi=Math.max(...prices,...extras),lo=Math.min(...prices,...extras);
  let delta=hi-lo||Math.max(.05,hi*.015);hi+=delta*.095;lo-=delta*.105;
  const y=v=>top+(bottom-top)*(hi-v)/(hi-lo);
  let points=cs.map((v,i)=>[x(i),y(v)]),path=pathOf(points),ys=y(start),end=y(last);
- let svg='<svg class="mainplot" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(r.sym)+' signal and volume scores'+'"><defs>';
+ let svg='<svg class="mainplot" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(r.sym)+' price in rupees and volume in shares'+'"><defs>';
  for(let [key,color] of [['up',green],['dn',red]]){
   svg+='<linearGradient id="'+key+'" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+color+'" stop-opacity=".32"/><stop offset=".58" stop-color="'+color+'" stop-opacity=".10"/><stop offset="1" stop-color="'+color+'" stop-opacity="0"/></linearGradient>'
  }
@@ -123,22 +123,24 @@ function graph(el,r){
   const d=adjusted.map((v,i)=>v==null?'':((adjusted[i-1]==null?'M':'L')+x(i)+' '+y(v))).join(' ');
   svg+='<path id="benchmark" d="'+d+'" fill="none" stroke="#91baff" stroke-width="1.65" stroke-linejoin="round"/>'
  }
- let maxVol=100,size=Math.min(20,(edge-left)/n*.62)
+ let maxVol=Math.max(1,...bars.map(b=>b[5]||0)),size=Math.min(20,(edge-left)/n*.62)
  bars.forEach((b,i)=>{
+  if(!b[5])return;
   let v=Math.max(1,b[5]/maxVol*Math.max(20,vbottom-bottom-3))
   svg+='<rect rx="1.1" x="'+(x(i)-size/2)+'" y="'+(vbottom-v)+'" width="'+size+'" height="'+v+'" fill="'+(b[4]>=b[1]?green:red)+'" opacity=".52"/>'
  })
- svg+=ln(0,end,width,end,col+'80','3 4')+'<rect x="'+(W-60)+'" width="60" y="'+(end-10)+'" height="20" rx="4" fill="'+col+'"/>'+textAt(W-30,end+3.6,fmt(last,last>9999?0:2),'middle','#061811')
+ svg+=ln(0,end,width,end,col+'80','3 4')+'<rect x="'+(W-tagWidth)+'" width="'+tagWidth+'" y="'+(end-10)+'" height="20" rx="4" fill="'+col+'"/>'+textAt(W-tagWidth/2,end+3.6,money(last),'middle','#061811')
  if(line)svg+='<circle class="pulse" cx="'+x(n-1)+'" cy="'+end+'" fill="'+col+'" r="10"/><circle cx="'+x(n-1)+'" cy="'+end+'" fill="'+col+'" stroke="#0b161b" stroke-width="1" r="4.6"/>'
  svg+='<g id="cross" visibility="hidden">'+ln(0,top,0,vbottom,'#a8bccf','3 4')+'<circle r="4" stroke-width="2" stroke="#fbffff" fill="#28c796" /></g></svg><div class="tooltip"></div>'
  el.innerHTML=svg;
  el.onpointermove=e=>{
+  el.lastPointer={clientX:e.clientX};
   const xx=e.clientX-el.getBoundingClientRect().left,j=Math.min(n-1,Math.max(0,Math.round((xx-left)/(edge-left)*(n-1))))
   const b=bars[j],cross=el.querySelector('#cross'),tip=el.querySelector('.tooltip');
   cross.style.visibility='visible';cross.setAttribute('transform','translate('+x(j)+' 0)');cross.lastChild.setAttribute('cy',y(b[4]))
-  tip.innerHTML='<strong>'+day(b[0],true)+'</strong><div>Score <b>'+fmt(b[4],1)+'</b></div><div>Volume score <b>'+b[5]+'</b></div>';
+  tip.innerHTML='<strong>'+day(b[0],true)+'</strong><div>'+(b[0]===latestQuote(r)?.day?'Last':'Close')+' <b>'+money(b[4])+'</b></div><div>Volume <b>'+(b[5]==null?'—':count(b[5]))+'</b></div>';
   if(values.length>=2&&adjusted[j]!=null)tip.innerHTML+='<div>Nifty 50 (reb.) <b>'+money(adjusted[j])+'</b></div>'
-  tip.style.display='block';tip.style.left=Math.max(0,Math.min(W-160,xx>W/2?x(j)-174:x(j)+15))+'px'
+  tip.style.display='block';tip.style.left=Math.max(0,Math.min(W-184,xx>W/2?x(j)-195:x(j)+15))+'px'
  };
- el.onpointerleave=()=>{el.querySelector('#cross').style.visibility='hidden';el.querySelector('.tooltip').style.display='none'}
+ el.onpointerleave=()=>{el.lastPointer=null;el.querySelector('#cross').style.visibility='hidden';el.querySelector('.tooltip').style.display='none'}
 }

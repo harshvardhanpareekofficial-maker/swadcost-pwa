@@ -55,7 +55,7 @@ function render(){
  else if(page==='Results')editionResults();
  else if(page==='Session')sessionPage();
  else explorer();
- icons()
+ icons();watchPrices()
 }
 function relief(){
  const lines=Array.from({length:24},(_,i)=>`<path d="M0 ${34+.9*i}C114 ${46+i} 135 ${-20+i*3} 238 ${28+i*1.5} S349 ${59-i*2.4} 426 ${34-i*1.15} S527 ${4+i*3.3} 598 ${24+1.7*i} S754 ${54-2*i} 900 33"/>`).join('');
@@ -63,7 +63,7 @@ function relief(){
 }
 function topbar(t,extra=''){
  const close=page==='Dashboard';
- return `<div class="topbar ${close?'mast':''}"><div class="row"><h1>${close?'The <em>Close</em>':t}</h1>${extra}${close?act('profile',`<span id="deskName">${esc(localStorage.strataDesk||'My desk')}</span>${I('pencil',12)}`,'byline','title="Name your research desk"'):''}</div>${close?relief():''}<div class="row meta"><span class="eod"><i></i>Close</span><span class="date">${I('calendar-days',15)}${day(M.asof,true)}</span></div></div>`
+ return `<div class="topbar ${close?'mast':''}"><div class="row"><h1>${close?'The <em>Close</em>':t}</h1>${extra}${close?act('profile',`<span id="deskName">${esc(localStorage.strataDesk||'My desk')}</span>${I('pencil',12)}`,'byline','title="Name your research desk"'):''}</div>${close?relief():''}<div class="row meta"><span class="eod"><i></i>Score date</span><span class="date">${I('calendar-days',15)}${day(M.asof,true)}</span></div></div>`
 }
 function noteKey(){return 'strataNote.'+(memberInfo?memberInfo.uid+'.':'')+S.key}
 function deskEditor(profile){
@@ -95,7 +95,7 @@ const match=(r,q)=>[r.sym,r.name,r.sector,r.code,r.ex==='BSE'?r.key.slice(2):nul
 function list(){return publicTable()}
 function lookup(q=''){
  const matches=(q?stocks.filter(r=>match(r,q)).sort((a,b)=>Number(b.sym.startsWith(q.toUpperCase()))-Number(a.sym.startsWith(q.toUpperCase()))):stocks).slice(0,12);
- $('#matches').innerHTML=matches.map(r=>`<button class="match" data-stock="${esc(r.key)}">${badge(r)}<div class="names"><b>${esc(r.sym)}</b><small>${esc(r.name)}</small></div><span>${r.ex}</span><strong>${fmt(r.score,1)}</strong></button>`).join('')||'<p>No matching stocks.</p>';icons()
+ $('#matches').innerHTML=matches.map(r=>`<button class="match" data-stock="${esc(r.key)}">${badge(r)}<div class="names"><b>${esc(r.sym)}</b><small>${esc(r.name)}</small></div><span>${r.ex}</span><strong>${money(r.close)}</strong></button>`).join('')||'<p>No matching stocks.</p>';icons()
 }
 function sourceView(){webSettings()}
 function method(){webMethod()}

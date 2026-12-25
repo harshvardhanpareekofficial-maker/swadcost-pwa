@@ -13,7 +13,12 @@ function prepare(d){
   s.previous=s.path.at(-2)==null?null:s.path.at(-2)/10;
   s.five=s.path.at(-6)==null?null:Math.round(10*s.score-s.path.at(-6))/10
  }
+ if(!d.featured||d.asof!==d.dates.at(-1)||d.stocks.some(s=>!Number.isFinite(s.close)||s.close<=0))throw Error('Missing daily closing prices.');
  d.picks=d.stocks.filter(s=>s.rank).slice(0,5);
+ for(const s of d.picks){
+   s.bars=mapHistory(d,s,d.featured[s.key]);
+   if(!s.bars.length)throw Error('Could not verify closing prices.')
+ }
  return d
 }
 async function refreshPublished(){
@@ -39,7 +44,7 @@ async function deskData(path){
     const key=decodeURIComponent(path.slice(9));
     const s=publication.stocks.find(x=>x.key===key);
     if(!s)throw Error('No such symbol in this edition.');
-    const bars=s.path.flatMap((v,i)=>v==null?[]:[[publication.dates[i],(s.path[i-1]??v)/10,null,null,v/10,s.volume[i]]]);
+    const bars=await loadHistory(publication,s);
     return {...s,bars}
  }
  throw Error('No results available.')
@@ -113,7 +118,7 @@ function webSettings(){
  modalView(dialogHead('Sources & settings')+`<div class="subhead"><b>Chart and dial motion</b>${act('motion',document.body.classList.contains('still')?'Off':'On','btn')}</div>
  <h3>Cloud scanner</h3><p>Latest report · ${stampTime(report?.updated)}. During regular trading hours the scanner is scheduled about every 20 minutes. It checks hourly through the night. Publication times depend on exchange files and provider availability.</p>
  ${editionInfo()}
- <p>Strata uses daily NSE and BSE files, supplementary company data and historical holdings. Session strength uses completed five-minute observations. TradingView and Screener links open separately. Availability varies by symbol.</p>
+ <p>The shortlist and chart use daily NSE or BSE closes in rupees. During regular trading hours the displayed price can update from Yahoo Finance. Check the quote time. Prices may be delayed. Scores and paper levels stay tied to the dated close. Session strength uses completed five-minute observations. TradingView and Screener links open separately. Availability varies by symbol.</p>
  <div class="row">${act('method','Signal scores','btn')}<button class="btn" data-page="Session">Session report</button></div>
  <h3>Privacy</h3><p>Sign-in is optional. Firebase handles your Google identity and keeps your watchlist tied to your account. Guest watchlists, chart notes and display settings stay in this browser.</p>`)
 }
