@@ -80,12 +80,21 @@ function deskEditor(profile){
   goBack();notice(text?'Saved on this device':'Cleared')
  }
 }
+function performanceRows(stock){
+ const history=new Map(stock.bars.map(b=>[b[0],b[4]]));
+ const returns=[['1 day',1],['1 week',5],['1 month',21],['2 months',42],['3 months',63]].map(([name,offset])=>{
+   const baseline=offset===1?stock.previousClose:history.get(M.dates.at(-1-offset));
+   return [name,baseline>0?100*(stock.close/baseline-1):null]
+ });
+ const max=Math.max(1,...returns.map(([,v])=>Math.abs(v??0)));
+ return returns.map(([name,v])=>`<div class="move-row"><span>${name}</span><div class="move-track"><i style="width:${Math.abs(v??0)/max*50}%;${v<0?'right':'left'}:50%;background:${v<0?red:green}"></i></div><b class="${tone(v)}">${pc(v)}</b></div>`).join('')
+}
 function scoreCard(){
  const r=S;
  return `<section class="panel score">${title('Signal score',icon('method','info','How scores work'))}
  ${ring(r.score,r.rank,M.eligible)}
- <div class="bars">${Object.entries(r.factors).map(([k,v],i)=>`<div><span>${k}</span><div class="track"><i style="width:${r.score==null?0:v}%;--color:${['#ffa064','#ff9b5e','#ff9256','#fa8552','#ef7948'][i]}"></i></div><b>${r.score==null?'—':v}</b></div>`).join('')}</div>
- ${act('stress',I('list-filter',17)+' Stress test '+I('arrow-up-right',15),'primary')}</section>`
+ <div class="bars moves"><div class="move-head">Price change · ${day(M.asof)} close</div>${performanceRows(r)}</div>
+ ${act('stress',I('list-filter',17)+' Rank stability '+I('arrow-up-right',15),'primary')}</section>`
 }
 function explorer(){
  app.innerHTML=topbar(page==='Watchlist'?'Watchlist':'Stock explorer')+`<section class="panel paged"><div class="subhead filters"><div class="row"><div class="input">${I('search')}<input id="find" placeholder="Filter by company or ticker" value="${esc(filter.q)}" aria-label="Filter stocks"></div><select id="type" aria-label="Filter stocks by group">${(['All stocks','Eligible','NSE','BSE','70+ score','Rising scores','Falling scores','Volume surge','Breakout','Cup & handle']).map(t=>`<option ${t===filter.type?'selected':''}>${t}</option>`).join('')}</select></div></div><div id="stocktable"></div></section>`
@@ -99,20 +108,17 @@ function lookup(q=''){
 }
 function sourceView(){webSettings()}
 function method(){webMethod()}
-function stress(factor=''){
- const r=S, names=Object.keys(r.without||{}), pos=r.without?.[factor]??r.rank,
- retained=names.filter(k=>r.without[k]<=5).length;
- const copy=factor?('Without '+factor.toLowerCase()):'All five factors';
- const destination=pos<=5?'Top five':'Outside top five';
- const state=`<div class="experiment">
-  <div class="expTop"><strong>${esc(r.name)}</strong><span>${r.ex} · ${day(M.asof,true)}</span></div>
-  <div class="comparison"><div><label>Base rank</label><b>#${r.rank}</b></div>${I('arrow-right',27)}<div><label>${copy}</label><b class="${pos<=5?'':'downrank'}">#${pos}</b></div></div>
-  <div class="expBottom"><span>${destination}</span><span>${retained} / 5 tests in top five</span></div></div>
-  <p>Remove one factor across all ${M.eligible} candidates to see how the rank changes. The other weights stay proportional.</p>
-  <div class="options">${names.map(n=>`<button data-action="factor" data-val="${n===factor?'':n}" aria-pressed="${n===factor}" class="omit"><span>${n}</span><span>Without ${n.toLowerCase()}</span><b>#${r.without[n]}</b><i></i></button>`).join('')}</div>
-  <p>Rank stability measures sensitivity to the model’s inputs. It cannot predict returns.</p>`;
- modalView(dialogHead('Factor stress test')+(r.rank?state:`<p>${esc(r.flags.join(' · '))}</p>`),'stresspanel');
- if(factor)$('#dialog [aria-pressed=true]')?.focus({preventScroll:true})
+function stress(){
+ const r=S;
+ const text=r.rank&&Number.isInteger(r.stability)?`
+ <div class="experiment">
+ <div class="expTop"><strong>${esc(r.name)}</strong><span>${r.ex} · ${day(M.asof,true)}</span></div>
+ <div class="comparison"><div><label>Score rank</label><b>#${r.rank}</b></div>${I('arrow-right',27)}<div><label>Top-five finishes</label><b>${r.stability} / 5</b></div></div>
+ <div class="expBottom"><span>Eligible stocks</span><span>${M.eligible}</span></div></div>
+ <p>Strata reranked the same companies under five variations of its scoring model. ${esc(r.sym)} placed in the top five ${r.stability} times. This checks how sensitive the ranking is to the assumptions used.</p>
+ <p>The result measures ranking consistency. It does not estimate the probability of a gain.</p>`:
+ `<p>${esc(r.flags.join(' · ')||'Rank stability is unavailable for this session.')}</p>`;
+ modalView(dialogHead('Rank stability')+text,'stresspanel')
 }
 function layers(){editionLayers()}
 function saveStar(id){
@@ -139,7 +145,6 @@ async function route(e,internal=false){
  switch(a){
  case 'profile':deskEditor(true);break;
  case 'journal':deskEditor(false);break;
- case 'factor':{const y=window.scrollY;stress(val);window.scrollTo(0,y);break}
  case 'search':
   modalView(dialogHead('Search stocks')+`<div class="input">${I('search')}<input placeholder="Company, symbol or BSE code" id="query" autocomplete="off" aria-label="Stock search"></div><div id="matches"></div>`);lookup();$('#query').focus();break;
  case 'period':chartState.period=val;updateChart();break;

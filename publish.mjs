@@ -31,6 +31,7 @@ const files=[
   "views.js"
 ];
 const data=JSON.parse(readFileSync('site/edition.json','utf8'));
+if(data.stocks.some(s=>['factors','without','path','volume','weights','experiments','candidates'].some(k=>k in s)))throw Error('Invalid public snapshot');
 const selected=data.shortlist??data.stocks.slice(0,5).map(s=>s.key);
 if(data.unique!==data.stocks.length||!data.asof||data.stocks.some(s=>!Number.isFinite(s.close)||s.close<=0||'bars' in s||'fin' in s)||Object.keys(data.featured).length!==5||selected.length!==5||new Set(selected).size!==5||(data.repeated??[]).length>2||selected.some(k=>data.featured[k].at(-1)[4]!==data.stocks.find(s=>s.key===k).close))throw Error('Invalid public edition');
 if(existsSync('dist')&&readdirSync('dist').some(x=>!files.includes(x)&&!['cctv-counter','calculator','404.html','launch'].includes(x)))throw Error('Use a clean build folder');

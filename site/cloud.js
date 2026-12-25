@@ -8,15 +8,13 @@ async function readData(url,timeout=12000){
 function prepare(d){
  if(!Array.isArray(d.stocks)||!d.stocks.length||!d.dates?.length||!d.comparison?.ready)throw Error('Edition incomplete.');
  for(const s of d.stocks){
-  s.factors??={Trend:0,Momentum:0,Volume:0,Structure:0,Fundamentals:0};
-  s.delta=s.path.at(-2)!=null?Math.round(10*s.score-s.path.at(-2))/10:null;
-  s.previous=s.path.at(-2)==null?null:s.path.at(-2)/10;
-  s.five=s.path.at(-6)==null?null:Math.round(10*s.score-s.path.at(-6))/10
+  s.delta=s.previous==null||s.score==null?null:s.score-s.previous;
+  s.five=s.weekAgo==null||s.score==null?null:s.score-s.weekAgo;
  }
  if(!d.featured||d.asof!==d.dates.at(-1)||d.stocks.some(s=>!Number.isFinite(s.close)||s.close<=0))throw Error('Missing daily closing prices.');
- // Rank only eligible rows. Ties use the scanner's exchange-prefixed key.
+ // Rank only eligible rows. Preserve the scanner order when display scores tie.
  const ranked=d.stocks.filter(s=>Number.isInteger(s.rank)&&s.rank>0)
-   .sort((a,b)=>b.score-a.score||(a.key<b.key?-1:a.key>b.key?1:0));
+   .sort((a,b)=>b.score-a.score||a.rank-b.rank);
  if(ranked.length!==d.eligible||ranked.length<5||
     ranked.some((s,i)=>s.rank!==i+1||!Number.isFinite(s.score)||s.score<0||s.score>100)||
     new Set(ranked.map(s=>s.key)).size!==ranked.length)throw Error('Incomplete or inconsistent daily stock rankings.');
@@ -119,7 +117,7 @@ function saveWatch(id){
 }
 function forwardReport(t,g){
  const pending=hit=>hit==null?'Pending':hit?'Hit':'Miss';
- const table=t.rows?.length?`<div class="scroll"><table><thead><tr><th>Stock</th><th>Initial score</th>${t.dates.map(d=>'<th>'+day(d)+'</th>').join('')}</tr></thead><tbody>${t.rows.map(x=>`<tr><td>${esc(x.sym)}</td><td>${fmt(x.score,1)}</td>${x.checks.map(h=>`<td class="${h==null?'muted':h?'pos':'neg'}">${pending(h)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
+ const table=t.rows?.length?`<div class="scroll"><table><thead><tr><th>Stock</th><th>Initial score</th>${t.dates.map(d=>'<th>'+day(d)+'</th>').join('')}</tr></thead><tbody>${t.rows.map(x=>`<tr><td>${esc(x.sym)}</td><td>${fmt(x.score,0)}</td>${x.checks.map(h=>`<td class="${h==null?'muted':h?'pos':'neg'}">${pending(h)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
  return table+`<p>${t.accuracy==null?'Waiting for both closes.':fmt(t.accuracy,1)+'% hit rate across ten checks.'} The shortlist is for paper research only.</p>`+
  (g.forwardCount?`<p>Across ${g.forwardCount} completed forward dates the original model recorded ${fmt(g.forwardOriginal.accuracy)}% hits and the challenger recorded ${fmt(g.forwardSecond.accuracy)}%.</p>`:'')
 }
