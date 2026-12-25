@@ -16,7 +16,7 @@ async function showAddress(scroll=true){
  const token=++detailToken;
  let [dest,key,tool,tab]=location.hash.slice(2).split('/').map(x=>{try{return decodeURIComponent(x)}catch{return ''}});
  page=[...Object.keys(tabs),'Stock'].includes(dest)?dest:'Dashboard';
- if(dest==='Dashboard'&&!key)key=M.picks[0]?.key;
+ if(page==='Dashboard'&&!key)key=M.picks[0]?.key;
  if(key&&S?.key!==key&&stocks.some(r=>r.key===key)){
    const rec=await loadDetails(key);if(token!==detailToken)return;S=rec
  }

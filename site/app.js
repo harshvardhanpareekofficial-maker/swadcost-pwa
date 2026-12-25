@@ -42,7 +42,7 @@ async function start(first=true){
  try{
   let st=await api('status');
   if(!st.ready){if(st.error)throw Error(st.error);app.innerHTML='<div class="loading"><img src="mark.svg" width="47" alt="">'+esc(st.message)+'…</div>';setTimeout(start,900);return}
-  let data=await api('market'),id=S?.key||data.picks[0]?.key;
+  let data=await api('market'),id=(page==='Dashboard'?data.picks[0]?.key:S?.key)||data.picks[0]?.key;
   stocks=await api('all');M=data;
   if(!stocks.some(r=>r.key===id))id=M.picks[0]?.key||stocks[0]?.key;
   S=await loadDetails(id);await showAddress(false);
