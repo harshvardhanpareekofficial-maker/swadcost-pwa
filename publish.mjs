@@ -1,0 +1,39 @@
+import {mkdirSync,copyFileSync,readFileSync,existsSync,readdirSync} from 'node:fs';
+const files=[
+  "Newsreader-license.txt",
+  "Plex-Mono-license.txt",
+  "app.js",
+  "chart.js",
+  "desk.css",
+  "edition.css",
+  "edition.js",
+  "edition.json",
+  "icons.js",
+  "index.html",
+  "inter-license.txt",
+  "inter.woff2",
+  "italic.woff2",
+  "lucide-license.txt",
+  "manifest.webmanifest",
+  "mark.svg",
+  "mono.woff2",
+  "news.woff2",
+  "robots.txt",
+  "session.js",
+  "sitemap.xml",
+  "style.css",
+  "sw.js",
+  "views.css",
+  "views.js"
+];
+const data=JSON.parse(readFileSync('site/edition.json','utf8'));
+if(data.unique!==data.stocks.length||!data.asof||data.stocks.some(s=>'price' in s||'bars' in s||'fin' in s))throw Error('Invalid public edition');
+if(existsSync('dist')&&readdirSync('dist').some(x=>!files.includes(x)&&!['cctv-counter','calculator','404.html'].includes(x)))throw Error('Use a clean build folder');
+mkdirSync('dist',{recursive:true});
+for(const name of files)copyFileSync('site/'+name,'dist/'+name);
+for(const path of ['calculator','cctv-counter']){
+ mkdirSync('dist/'+path,{recursive:true});
+ copyFileSync('site/index.html','dist/'+path+'/index.html');
+}
+copyFileSync('site/index.html','dist/404.html');
+console.log('Published Strata',data.asof,data.stocks.length);
