@@ -42,7 +42,7 @@ function loadDetails(k){return api('stock?id='+encodeURIComponent(k))}
 async function start(first=true){
  try{
   let st=await api('status');
-  if(!st.ready){if(st.error)throw Error(st.error);$('.loading').lastChild.textContent=st.message+'…';setTimeout(start,900);return}
+  if(!st.ready){if(st.error)throw Error(st.error);app.innerHTML='<div class="loading"><img src="mark.svg" width="47" alt="">'+esc(st.message)+'…</div>';setTimeout(start,900);return}
   let data=await api('market'),id=S?.key||data.picks[0]?.key;
   stocks=await api('all');M=data;
   if(!stocks.some(r=>r.key===id))id=M.picks[0]?.key||stocks[0]?.key;
@@ -74,7 +74,7 @@ function topbar(t,extra=''){
  const close=page==='Dashboard';
  return `<div class="topbar ${close?'mast':''}"><div class="row"><h1>${close?'The <em>Close</em>':t}</h1>${extra}${close?act('profile',`<span id="deskName">${esc(localStorage.strataDesk||'My desk')}</span>${I('pencil',12)}`,'byline','title="Name your research desk"'):''}</div>${close?relief():''}<div class="row meta"><span class="eod"><i></i>${peer?'End of day':'Edition'}</span><span class="date">${I('calendar-days',15)}${day(M.asof,true)}</span></div></div>`
 }
-function noteKey(){return 'strataNote.'+(S.isin||S.key)}
+function noteKey(){return 'strataNote.'+S.key}
 function deskEditor(profile){
  const key=profile?'strataDesk':noteKey();
  const label=profile?'Desk name':esc(S.sym)+' · '+day(M.asof,true);
@@ -185,7 +185,7 @@ function explorer(){
  app.innerHTML=topbar(page==='Watchlist'?'Watchlist':'Stock explorer')+`<section class="panel paged"><div class="subhead filters"><div class="row"><div class="input">${I('search')}<input id="find" placeholder="Filter by company or ticker" value="${esc(filter.q)}" aria-label="Filter stocks"></div><select id="type" aria-label="Filter stocks by group">${(peer?['All stocks','Eligible','NSE','BSE','Advancing','Declining','Under ₹1,000 Cr','₹1,000–10,000 Cr','Over ₹10,000 Cr','Volume surge','Breakout','Cup & handle']:['All stocks','Eligible','NSE','BSE','70+ score','Rising scores','Falling scores','Volume surge','Breakout','Cup & handle']).map(t=>`<option ${t===filter.type?'selected':''}>${t}</option>`).join('')}</select></div></div><div id="stocktable"></div></section>`
  list()
 }
-const match=(r,q)=>[r.sym,r.name,r.sector,r.code].some(x=>String(x||'').toLowerCase().includes(q.toLowerCase()))
+const match=(r,q)=>[r.sym,r.name,r.sector,r.code,r.ex==='BSE'?r.key.slice(2):null].some(x=>String(x||'').toLowerCase().includes(q.toLowerCase()))
 function list(){
  if(!peer)return publicTable();
  let rows=stocks.filter(r=>(page!=='Watchlist'||watch.has(r.key))&&match(r,filter.q)&&({
@@ -247,6 +247,7 @@ async function route(e,internal=false){
  const {page:next,action:a,val,stock}=b.dataset;
  if(next){if(!M)return;filter.p=0;filter.type='All stocks';filter.q='';return visit(next)}
  if(stock)return visit('Stock',stock);
+ if(a==='connect'&&peer&&!internal){endConnection();return}
  if(!internal&&toolsList.includes(a))return visit(page,S.key,a);
  if(a==='back'||a==='close')return goBack();
  

@@ -42,13 +42,13 @@ function endConnection(){
 }
 function connectDesk(){
  if(peer)return endConnection();
- if(deskWindow&&!deskWindow.closed){deskWindow.focus();return}
+ if(deskWindow&&!deskWindow.closed){deskWindow.close();deskWindow=null}
  deskWindow=window.open(localDesk+'/connect.html','_blank','popup,width=495,height=550');
  if(!deskWindow){notice('Allow a popup to connect this tab.');return}
  clearInterval(checkWindow);clearTimeout(handshake);
- handshake=setTimeout(()=>{if(!peer)notice('Start Open Strata.cmd on this PC, then approve access in the scanner window.')},4000);
+ handshake=setTimeout(()=>{if(!peer){if(deskWindow&&!deskWindow.closed)deskWindow.close();notice('No scanner found. Start Open Strata.cmd on this PC and try again.')}},4000);
  checkWindow=setInterval(()=>{
-   if(!deskWindow||deskWindow.closed){clearInterval(checkWindow);deskWindow=null;if(peer)endConnection()}
+   if(!deskWindow||deskWindow.closed){clearInterval(checkWindow);clearTimeout(handshake);deskWindow=null;if(peer)endConnection()}
  },900);
 }
 addEventListener('message',e=>{
@@ -62,7 +62,8 @@ addEventListener('message',e=>{
    clearTimeout(req.timer);awaiting.delete(id);
    if(error)req.reject(Error(error));else req.resolve(data)
  };
- Object.assign(tabs,fullTabs);
+ for(const key of Object.keys(tabs))delete tabs[key];Object.assign(tabs,fullTabs);
+ modal.hidden=true;modal.innerHTML='';app.hidden=false;app.innerHTML='<div class="loading">Connecting to your desk…</div>';
  S=null;M=null;stocks=[];publication=null;document.body.classList.remove('edition');
  $('#connect').innerHTML=I('unplug',16)+'<span>Disconnect</span>';$('#connect').title='Disconnect scanner';
  history.replaceState({},'','#/Dashboard');filter={q:'',type:'All stocks',sort:'rank',asc:true,p:0};
@@ -123,7 +124,7 @@ function editionResults(){
  const g=M.comparison,t=M.tested;
  const tr=(name,x)=>`<tr><td>${name}</td><td>${x.hits} / ${x.n}</td><td>${fmt(x.accuracy)}%</td><td class="${tone(x.mean)}">${pc(x.mean)}</td></tr>`;
  app.innerHTML=`<div class="reading">${backlink()}<div class="bighead"><div><span class="mono copper">Paper research &nbsp; / &nbsp; ${day(M.asof,true)}</span><h1>Model <em>results.</em></h1></div><span class="statusLabel">On hold</span></div>
- <p class="lead">The challenger finished one correct prediction behind the original. Neither model cleared the 95% threshold.</p>
+ <p class="lead">${g.original.hits===g.challenger.hits?'Both models recorded the same number of hits.':(g.original.hits>g.challenger.hits?'The original':'The challenger')+' recorded '+count(Math.abs(g.original.hits-g.challenger.hits))+' more correct '+(Math.abs(g.original.hits-g.challenger.hits)===1?'prediction':'predictions')+'.'} This comparison uses historical data. The forward test is separate.</p>
  <div class="benchmark"><h2>Historical comparison</h2><p>${day(g.first,true)} – ${day(g.last,true)} · ${g.tested} signal dates · ${g.excluded} excluded</p>
  <div class="scroll"><table><thead><tr><th>Model</th><th>Correct</th><th>Hit rate</th><th>Mean two-day move</th></tr></thead><tbody>${tr('Original',g.original)+tr('Challenger',g.challenger)}</tbody></table></div>
  <p>Five stocks per date. Each of the next two closes had to beat the first open after 0.20% costs. These observations overlap. The two-day move uses the second close.</p></div>
