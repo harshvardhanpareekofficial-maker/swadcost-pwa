@@ -1,0 +1,119 @@
+const endpoint='https://strata-hvp-2026.web.app/';
+let publication=null,report=null,checking=false,memberInfo=null,issue='',lastEdition='';
+async function readData(url,timeout=12000){
+ const response=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(timeout)});
+ if(!response.ok)throw Error('Could not reach the latest scan.');
+ return response.json()
+}
+function prepare(d){
+ if(!Array.isArray(d.stocks)||!d.stocks.length||!d.dates?.length||!d.comparison?.ready)throw Error('Edition incomplete.');
+ for(const s of d.stocks){
+  s.factors??={Trend:0,Momentum:0,Volume:0,Structure:0,Fundamentals:0};
+  s.delta=s.path.at(-2)!=null?Math.round(10*s.score-s.path.at(-2))/10:null;
+  s.previous=s.path.at(-2)==null?null:s.path.at(-2)/10;
+  s.five=s.path.at(-6)==null?null:Math.round(10*s.score-s.path.at(-6))/10
+ }
+ d.picks=d.stocks.filter(s=>s.rank).slice(0,5);
+ return d
+}
+async function refreshPublished(){
+ const info=await readData(endpoint+'status.json',7500);
+ if(!/^[a-f0-9]{16}$/.test(info.revision)||!info.updated)throw Error('No valid status available.');
+ if(report&&report.updated>info.updated)return false;
+ const changed=lastEdition!==info.revision;
+ if(changed){
+   const data=prepare(await readData(endpoint+'edition.json?edition='+info.revision,18000));
+   if(data.asof!==info.asof)throw Error('Waiting for a consistent edition.');
+   publication=data;lastEdition=info.revision
+ }
+ report=info;issue='';return changed
+}
+async function deskData(path){
+ if(path==='status')return {ready:true};
+ if(!publication){
+   try{await refreshPublished()}catch{issue='Cloud check unavailable. Showing the saved edition.';publication=prepare(await readData('/edition.json'))}
+ }
+ if(path==='market')return publication;
+ if(path==='all')return publication.stocks;
+ if(path.startsWith('stock?id=')){
+    const key=decodeURIComponent(path.slice(9));
+    const s=publication.stocks.find(x=>x.key===key);
+    if(!s)throw Error('No such symbol in this edition.');
+    const bars=s.path.flatMap((v,i)=>v==null?[]:[[publication.dates[i],(s.path[i-1]??v)/10,null,null,v/10,s.volume[i]]]);
+    return {...s,bars}
+ }
+ throw Error('No results available.')
+}
+const stampTime=t=>t?day(t.slice(0,10))+' · '+t.slice(11,16)+' IST':'Awaiting first scan';
+const isLate=()=>report&&Date.now()-Date.parse(report.updated)>(report.open?55:140)*60000;
+function health(){
+ const status=document.getElementById('status');
+ if(!status||!M)return;
+ let old=Date.now()-Date.parse(M.asof+'T15:30:00+05:30')>100*3600000;
+ let warning=issue||(isLate()?'Cloud check delayed. Showing the most recent completed scan.':old?'The last complete close is over four days old.':'');
+ status.innerHTML=warning?' <div class="warning">'+esc(warning)+'</div>':''
+}
+function pulseLink(){
+ return `<button class="quick feedlink" data-page="Session"><i class="lamp ${report&&!issue&&!isLate()?'lit':''}"></i>${report?'Cloud scan · '+stampTime(report.updated):'Saved edition'} ${I('arrow-up-right',14)}</button>`
+}
+async function pollMarket(){
+ if(checking||!M||!modal.hidden||document.hidden||$('#chart.full'))return;
+ checking=true;
+ try{
+   const changed=await refreshPublished();
+   if(changed||publication!==M){
+     if(modal.hidden&&!$('#chart.full')){await start(false);notice('New scores available · '+day(M.asof,true))}
+   }else if(page==='Session')sessionPage();
+   else if($('.feedlink')){$('.feedlink').outerHTML=pulseLink();icons()}
+ }catch{issue='Unable to check for updates. Showing the last completed scan.'}
+ finally{health();checking=false}
+}
+setInterval(pollMarket,180000);
+addEventListener('online',pollMarket);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollMarket()});
+function sessionPage(){
+ const r=report;
+ if(!r){app.innerHTML=backlink()+'<div class="reading"><h1>Cloud scanner</h1><p>Unable to reach the latest check.</p>'+act('check','Retry','primary')+'</div>';return}
+ const recent=r.rows.filter(s=>s.strength?.length);
+ const value=q=>q.strength?.at(-1);
+ app.innerHTML=`<div class="reading tape">${backlink()}<div class="bighead"><div><span class="mono copper">India &nbsp; / &nbsp; ${stampTime(r.updated)}</span><h1>Market <em>session.</em></h1></div><span class="statusLabel">${isLate()?'Delayed':esc(r.phase)}${r.reason?' · '+esc(r.reason):''}</span></div>
+ <p class="studyIntro">Strata checks the shortlist, active paper tests, a rotating group of stocks and the Nifty 50 during market hours. It checks the daily exchange files around the clock. The full rankings change when a new complete close arrives.</p>
+ <div class="pulseStat"><div><span>Last cloud run</span><b>${stampTime(r.updated)}</b></div><div><span>Last session check</span><b>${stampTime(r.checked)}</b></div><div><span>Session feeds returned</span><b>${r.received} / ${r.requested}</b></div><div><span>Last complete close</span><b>${day(r.asof,true)}</b></div></div>
+ <div class="benchmark"><h2>Intraday strength</h2><p>Each point shows the share of the last 12 five-minute intervals that ended higher. The first interval compares with the opening price. The first hour uses available intervals. Observations may be delayed.</p>
+ <div class="scroll"><table><thead><tr><th>Instrument</th><th>Last observation</th><th>Strength</th><th>Higher intervals</th><th>Reading</th></tr></thead><tbody>${r.rows.map(q=>`<tr><td>${q.key==='NIFTY'?'Nifty 50':`<button data-stock="${esc(q.key)}">${esc(q.sym)}</button>`}</td><td>${q.end?stampTime(q.end):'Unavailable'}</td><td>${q.strength?.length>1?spark(q.strength,value(q)>=50?green:red,95,26):'—'}</td><td>${value(q)!=null?value(q)+'%':'—'}</td><td>${q.failed?'Latest request failed':esc(q.status)}${q.gap?' · '+q.gap+' missing':''}</td></tr>`).join('')}</tbody></table></div>
+ <p>${recent.length?'The strength reading describes past movement. It does not predict the next interval.':'Session information is temporarily unavailable.'} Daily scores are independent of these readings.</p></div>
+ <p>Exchange files checked ${stampTime(r.filesChecked)} · ${r.warnings?r.warnings+' source warnings':'No source warnings'}.</p>${act('check','Check for updates','btn')}</div>`;
+ icons()
+}
+function accountPage(){
+ if(!memberInfo){window.member?.login();return}
+ modalView(dialogHead('Your account')+`<h3>${esc(memberInfo.name||'Google account')}</h3><p>${esc(memberInfo.email)}</p><p>Your signed-in watchlist syncs with this Google account. Guest watchlists are kept separately. Analyst notes and desk names stay in this browser.</p>${act('signout','Sign out','primary')}`)
+}
+addEventListener('strata-account',e=>{
+ memberInfo=e.detail.user;
+ watch=new Set(e.detail.stars??JSON.parse(localStorage.strataWatch||'[]'));
+ if(!M)return;
+ if($('#stocktable'))list();else if($('#chart'))updateChart()
+});
+function saveWatch(id){
+ if(!memberInfo){localStorage.strataWatch=JSON.stringify([...watch]);return}
+ window.member.star(id,watch.has(id)).catch(()=>notice('Could not save this change. Check your connection.'))
+}
+function forwardReport(t,g){
+ const pending=hit=>hit==null?'Pending':hit?'Hit':'Miss';
+ const table=t.rows?.length?`<div class="scroll"><table><thead><tr><th>Stock</th><th>Initial score</th>${t.dates.map(d=>'<th>'+day(d)+'</th>').join('')}</tr></thead><tbody>${t.rows.map(x=>`<tr><td>${esc(x.sym)}</td><td>${fmt(x.score,1)}</td>${x.checks.map(h=>`<td class="${h==null?'muted':h?'pos':'neg'}">${pending(h)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
+ return table+`<p>${t.accuracy==null?'Waiting for both closes.':fmt(t.accuracy,1)+'% hit rate across ten checks.'} The shortlist is for paper research only.</p>`+
+ (g.forwardCount?`<p>Across ${g.forwardCount} completed forward dates the original model recorded ${fmt(g.forwardOriginal.accuracy)}% hits and the challenger recorded ${fmt(g.forwardSecond.accuracy)}%.</p>`:'')
+}
+function levels(){
+ if(!S.levels)return '';
+ return `<section class="panel paperlevels">${title('Paper levels',pill('Simulation'))}<div>${row('Stop from close',pc(S.levels.stop))}${row('Target from close',pc(S.levels.target))}${row('Planned time exit',day(M.exit,true))}</div><p>Measured from the ${day(M.asof)} closing price. The fourth-session exit can be a loss. No orders are placed.</p></section>`
+}
+function webSettings(){
+ modalView(dialogHead('Sources & settings')+`<div class="subhead"><b>Chart and dial motion</b>${act('motion',document.body.classList.contains('still')?'Off':'On','btn')}</div>
+ <h3>Cloud scanner</h3><p>Latest report · ${stampTime(report?.updated)}. During regular trading hours the scanner is scheduled about every 20 minutes. It checks hourly through the night. Publication times depend on exchange files and provider availability.</p>
+ ${editionInfo()}
+ <p>Strata uses daily NSE and BSE files, supplementary company data and historical holdings. Session strength uses completed five-minute observations. TradingView and Screener links open separately. Availability varies by symbol.</p>
+ <div class="row">${act('method','Signal scores','btn')}<button class="btn" data-page="Session">Session report</button></div>
+ <h3>Privacy</h3><p>Sign-in is optional. Firebase handles your Google identity and keeps your watchlist tied to your account. Guest watchlists, chart notes and display settings stay in this browser.</p>`)
+}

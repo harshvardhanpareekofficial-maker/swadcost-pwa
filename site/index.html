@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <base href="/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; img-src 'self' data:; frame-src 'none'; base-uri 'self'; form-action 'none'">
-<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#101112">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://strata-hvp-2026.web.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://www.googleapis.com; object-src 'none'; img-src 'self' data: https://*.google.com https://*.gstatic.com; frame-src https://strata-hvp-2026.firebaseapp.com https://*.firebasedatabase.app https://*.firebaseio.com; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#101112">
 <meta name="description" content="Strata tracks Indian equity signals, compares stock rankings and measures the results of paper predictions.">
 <link rel="canonical" href="https://harshvardhanpareek.com/"><link rel="manifest" href="/manifest.webmanifest">
 <title>Strata · Equity research</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="desk.css"><link rel="stylesheet" href="views.css"><link rel="stylesheet" href="edition.css"></head>
@@ -11,9 +11,9 @@
 <button class="brand" data-page="Dashboard"><img src="mark.svg" alt=""><span>Strata</span></button>
 <nav id="nav"></nav>
 <div class="tools"><button id="search" data-action="search"><i data-lucide="search"></i><span>Search stocks</span><kbd>⌘ K</kbd></button>
-<button id="connect" data-action="connect" title="Connect desk"><i data-lucide="plug"></i><span>Connect desk</span></button>
+<button id="account" data-action="account" title="Sign in with Google" aria-label="Sign in with Google" disabled><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.21 3.32v2.76h3.57c2.09-1.92 3.28-4.75 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.76C14.73 18.24 13.48 18.63 12 18.63a6.6 6.6 0 0 1-6.18-4.56H2.13v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.82 14.07a6.6 6.6 0 0 1 0-4.14V7.09H2.13a11 11 0 0 0 0 9.82z"/><path fill="#EA4335" d="M12 5.37c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.6 10.6 0 0 0 12 1a11 11 0 0 0-9.87 6.09l3.69 2.84A6.6 6.6 0 0 1 12 5.37z"/></svg><span>Sign in with Google</span></button>
 <button class="icon" data-action="settings" title="Sources and settings" aria-label="Sources and settings"><i data-lucide="settings-2"></i></button>
 </div></div></header>
 <main class="shell"><div id="status"></div><div id="app"><div class="loading"><img src="mark.svg" width="47" alt="">Opening Strata…</div></div><section id="dialog" hidden></section></main>
 <div id="toast" role="status"></div>
-<script src="icons.js"></script><script src="chart.js"></script><script src="views.js"></script><script src="session.js"></script><script src="edition.js"></script><script src="app.js"></script></body></html>
+<script src="icons.js"></script><script src="chart.js"></script><script src="views.js"></script><script src="cloud.js"></script><script src="edition.js"></script><script src="app.js"></script><script src="account.js"></script></body></html>

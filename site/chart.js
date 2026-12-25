@@ -53,7 +53,7 @@ function graph(el,r){
  let delta=hi-lo||Math.max(.05,hi*.015);hi+=delta*.095;lo-=delta*.105;
  const y=v=>top+(bottom-top)*(hi-v)/(hi-lo);
  let points=cs.map((v,i)=>[x(i),y(v)]),path=pathOf(points),ys=y(start),end=y(last);
- let svg='<svg class="mainplot" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(r.sym)+(peer?' daily price and volume':' signal and volume scores')+'"><defs>';
+ let svg='<svg class="mainplot" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(r.sym)+' signal and volume scores'+'"><defs>';
  for(let [key,color] of [['up',green],['dn',red]]){
   svg+='<linearGradient id="'+key+'" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+color+'" stop-opacity=".32"/><stop offset=".58" stop-color="'+color+'" stop-opacity=".10"/><stop offset="1" stop-color="'+color+'" stop-opacity="0"/></linearGradient>'
  }
@@ -123,7 +123,7 @@ function graph(el,r){
   const d=adjusted.map((v,i)=>v==null?'':((adjusted[i-1]==null?'M':'L')+x(i)+' '+y(v))).join(' ');
   svg+='<path id="benchmark" d="'+d+'" fill="none" stroke="#91baff" stroke-width="1.65" stroke-linejoin="round"/>'
  }
- let maxVol=peer?Math.max(...bars.map(b=>b[5]),1):100,size=Math.min(20,(edge-left)/n*.62)
+ let maxVol=100,size=Math.min(20,(edge-left)/n*.62)
  bars.forEach((b,i)=>{
   let v=Math.max(1,b[5]/maxVol*Math.max(20,vbottom-bottom-3))
   svg+='<rect rx="1.1" x="'+(x(i)-size/2)+'" y="'+(vbottom-v)+'" width="'+size+'" height="'+v+'" fill="'+(b[4]>=b[1]?green:red)+'" opacity=".52"/>'
@@ -136,7 +136,7 @@ function graph(el,r){
   const xx=e.clientX-el.getBoundingClientRect().left,j=Math.min(n-1,Math.max(0,Math.round((xx-left)/(edge-left)*(n-1))))
   const b=bars[j],cross=el.querySelector('#cross'),tip=el.querySelector('.tooltip');
   cross.style.visibility='visible';cross.setAttribute('transform','translate('+x(j)+' 0)');cross.lastChild.setAttribute('cy',y(b[4]))
-  if(!peer)tip.innerHTML='<strong>'+day(b[0],true)+'</strong><div>Score <b>'+fmt(b[4],1)+'</b></div><div>Volume score <b>'+b[5]+'</b></div>';else tip.innerHTML='<strong>'+day(b[0],true)+'</strong><div>Open <b>'+money(b[1])+'</b></div><div>High <b>'+money(b[2])+'</b></div><div>Low <b>'+money(b[3])+'</b></div><div>Close <b>'+money(b[4])+'</b></div><div>Volume <b>'+compact(b[5])+'</b></div>'
+  tip.innerHTML='<strong>'+day(b[0],true)+'</strong><div>Score <b>'+fmt(b[4],1)+'</b></div><div>Volume score <b>'+b[5]+'</b></div>';
   if(values.length>=2&&adjusted[j]!=null)tip.innerHTML+='<div>Nifty 50 (reb.) <b>'+money(adjusted[j])+'</b></div>'
   tip.style.display='block';tip.style.left=Math.max(0,Math.min(W-160,xx>W/2?x(j)-174:x(j)+15))+'px'
  };
