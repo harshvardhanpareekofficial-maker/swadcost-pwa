@@ -105,10 +105,23 @@ function recordTrade(s,t,now=Date.now()){
  quotes.set(s.key,t);
  return true
 }
-let tape=null,backoff=1500,retryAt=0,wanted=new Map(),repaint=0;
+const QUOTE_CHECK_MS=30;
+let tape=null,backoff=1500,retryAt=0,wanted=new Map(),priceTimer=null;
 const changedQuotes=new Set();
+const displayedTrades=new Map();
+// The socket receives every provider update. Sample the latest validated trade for
+// each subscribed stock on a fixed clock, with no network or DOM work on idle ticks.
+function checkQuoteBuffer(){
+ for(const s of wanted.values()){
+   const latest=quotes.get(s.key);
+   if(displayedTrades.get(s.key)===latest)continue;
+   if(latest)displayedTrades.set(s.key,latest);
+   else displayedTrades.delete(s.key);
+   changedQuotes.add(s.key)
+ }
+ if(changedQuotes.size)paintQuotes()
+}
 function paintQuotes(){
- repaint=0;
  if(!M||!S){changedQuotes.clear();return}
  for(const btn of $$('.pick[data-stock]')){
    const s=M.picks.find(p=>p.key===btn.dataset.stock);
@@ -136,15 +149,19 @@ function watchPrices(){
    if(v.day<=M.asof||v.day!==date){quotes.delete(k);changedQuotes.add(k)}
  }
  const label=$('#quote-time');if(label)label.textContent=priceTime(S);
- if(changedQuotes.size&&!repaint)repaint=setTimeout(paintQuotes,30);
  if(!active){
+   if(priceTimer!==null){clearInterval(priceTimer);priceTimer=null}
+   checkQuoteBuffer();
    if(tape){const old=tape;tape=null;old.close()}
+   displayedTrades.clear();wanted.clear();
    return
  }
  const next=new Map([...M.picks,S].map(s=>[priceSymbol(s),s]));
  const removed=[...wanted.keys()].filter(k=>!next.has(k));
  const added=[...next.keys()].filter(k=>!wanted.has(k));
+ for(const symbol of removed)displayedTrades.delete(wanted.get(symbol).key);
  wanted=next;
+ if(priceTimer===null)priceTimer=setInterval(checkQuoteBuffer,QUOTE_CHECK_MS);
  if(tape){
    if(tape.readyState===WebSocket.OPEN){
      if(removed.length)tape.send(JSON.stringify({unsubscribe:removed}));
@@ -164,8 +181,7 @@ function watchPrices(){
    try{
       const t=decodeTrade(e.data),s=wanted.get(t?.symbol);
       if(!recordTrade(s,t))return;
-      backoff=1500;changedQuotes.add(s.key);
-      if(!repaint)repaint=setTimeout(paintQuotes,30)
+      backoff=1500
    }catch{/* Ignore an incomplete or non-pricing frame. */}
  }
 }

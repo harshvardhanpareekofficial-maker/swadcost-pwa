@@ -14,7 +14,13 @@ function prepare(d){
   s.five=s.path.at(-6)==null?null:Math.round(10*s.score-s.path.at(-6))/10
  }
  if(!d.featured||d.asof!==d.dates.at(-1)||d.stocks.some(s=>!Number.isFinite(s.close)||s.close<=0))throw Error('Missing daily closing prices.');
- d.picks=d.stocks.filter(s=>s.rank).slice(0,5);
+ // Rank only eligible rows. Ties use the scanner's exchange-prefixed key.
+ const ranked=d.stocks.filter(s=>Number.isInteger(s.rank)&&s.rank>0)
+   .sort((a,b)=>b.score-a.score||(a.key<b.key?-1:a.key>b.key?1:0));
+ if(ranked.length!==d.eligible||ranked.length<5||
+    ranked.some((s,i)=>s.rank!==i+1||!Number.isFinite(s.score)||s.score<0||s.score>100)||
+    new Set(ranked.map(s=>s.key)).size!==ranked.length)throw Error('Incomplete or inconsistent daily stock rankings.');
+ d.picks=ranked.slice(0,5);
  for(const s of d.picks){
    s.bars=mapHistory(d,s,d.featured[s.key]);
    if(!s.bars.length)throw Error('Could not verify closing prices.')
