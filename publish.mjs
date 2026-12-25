@@ -21,6 +21,8 @@ const files=[
   "robots.txt",
   "cloud.js",
   "account.js",
+  "after-the-bell.mp4",
+  "after-the-bell.jpg",
   "sitemap.xml",
   "style.css",
   "sw.js",
@@ -29,7 +31,7 @@ const files=[
 ];
 const data=JSON.parse(readFileSync('site/edition.json','utf8'));
 if(data.unique!==data.stocks.length||!data.asof||data.stocks.some(s=>'price' in s||'bars' in s||'fin' in s))throw Error('Invalid public edition');
-if(existsSync('dist')&&readdirSync('dist').some(x=>!files.includes(x)&&!['cctv-counter','calculator','404.html'].includes(x)))throw Error('Use a clean build folder');
+if(existsSync('dist')&&readdirSync('dist').some(x=>!files.includes(x)&&!['cctv-counter','calculator','404.html','launch'].includes(x)))throw Error('Use a clean build folder');
 mkdirSync('dist',{recursive:true});
 for(const name of files)copyFileSync('site/'+name,'dist/'+name);
 for(const path of ['calculator','cctv-counter']){
@@ -37,4 +39,6 @@ for(const path of ['calculator','cctv-counter']){
  copyFileSync('site/index.html','dist/'+path+'/index.html');
 }
 copyFileSync('site/index.html','dist/404.html');
+mkdirSync('dist/launch',{recursive:true});
+copyFileSync('site/film.html','dist/launch/index.html');
 console.log('Published Strata',data.asof,data.stocks.length);
