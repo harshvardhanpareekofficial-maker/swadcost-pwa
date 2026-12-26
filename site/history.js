@@ -17,7 +17,8 @@ function historySymbol(q,i){
  return `<th scope="row">${stocks.some(s=>s.key===q.key)?'<button title="Open current stock page" data-stock="'+esc(q.key)+'">'+label+'</button>':label}${q.supported===false?'<small>Watch only</small>':''}</th>`
 }
 function priceArchive(b){
- const rows=b.rows.map((q,i)=>`<tr>${historySymbol(q,i)}<td>${money(q.reference)}</td>${q.estimate.map((x,j)=>`<td class="estCell">${money(x)}</td><td>${q.actual?.[j]==null?(M.asof>=b.dates[j===2?1:0]?'Missing':'Pending'):money(q.actual[j])}</td>`).join('')}</tr>`).join('');
+ const dates=[b.entry,b.exit];
+ const rows=b.rows.map((q,i)=>`<tr>${historySymbol(q,i)}<td>${money(q.reference)}</td>${q.estimate.map((x,j)=>`<td class="estCell">${money(x)}</td><td>${q.actual?.[j]==null?(M.asof>=dates[j===2?1:0]?'Missing':'Pending'):money(q.actual[j])}</td>`).join('')}</tr>`).join('');
  return `<p class="histNote">The original score shortlist has its own forecasts for the next open and two closes. Each estimate stays fixed after publication.</p>`+
  dataTable(['Stock','Reference','Est. open','Actual open',day(b.entry)+' est.','Actual close',day(b.exit)+' est.','Actual close'],rows)
 }
