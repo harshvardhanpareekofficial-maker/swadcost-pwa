@@ -47,10 +47,12 @@ function updateGrowthTape(){
     const socket=t&&(!obs||t.time>=Date.parse(obs.end));
     const price=socket?t.price:obs?.price, open=obs?.opening||t?.open;
     const when=socket?india(t.time).slice(11,19):obs?.end?.slice(11,16);
+    const age=Date.now()-(socket?t.time:Date.parse(obs?.end));
+    const late=age>(socket?60000:600000);
     const skipped=open>0&&(open<=q.stop||open>=q.target);
     const move=open>0&&price>0?movePct(price,open)-.20:null;
     document.getElementById('opened'+i).textContent=open>0?money(open):'Pending';
-    document.getElementById('latest'+i).innerHTML=price>0?money(price)+'<small>'+esc(when)+' IST</small>':'Pending';
+    document.getElementById('latest'+i).innerHTML=price>0?money(price)+'<small>'+esc(when)+' IST'+(late?' · delayed':'')+'</small>':'Pending';
     const mark=document.getElementById('mark'+i);
     mark.className=skipped||move==null?'muted':tone(move);
     mark.textContent=skipped?'Gap skipped':pc(move)
