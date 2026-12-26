@@ -132,7 +132,8 @@ async function pollMarket(){
    const changed=await refreshPublished();
    if(changed||publication!==M){
      if(modal.hidden&&!$('#chart.full')){await start(false);notice('Updated forecast data · '+day(M.asof,true))}
-   }else if(page==='Session')sessionPage();
+   }else if(page==='History')openArchive();
+   else if(page==='Session')sessionPage();
    else if($('.feedlink')){$('.feedlink').outerHTML=pulseLink();icons()}
  }catch{issue='Unable to check for updates. Showing the last completed scan.'}
  finally{health();checking=false;refreshClock()}

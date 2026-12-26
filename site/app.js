@@ -14,7 +14,7 @@ const title=(name,aux='')=>`<div class="paneltitle"><h2>${name}</h2>${aux}</div>
 const stamp=r=>`<span class="chg ${tone(r.change)}">${I(r.change>=0?'trending-up':'trending-down',14)}${pc(r.change)}</span>`;
 const icons=()=>lucide.createIcons({attrs:{'stroke-width':1.8}});
 let M,S,stocks=[],page='Dashboard',section='Overview',sub='Forward test',cohort=0,watch=new Set(JSON.parse(localStorage.strataWatch||'[]')),toastTimer,scanTimer,detailToken=0;
-const tabs={Dashboard:'chart-spline',Session:'activity',Explorer:'scan-search',Watchlist:'star',Results:'chart-no-axes-combined'};
+const tabs={Dashboard:'chart-spline',History:'calendar-days',Session:'activity',Explorer:'scan-search',Watchlist:'star',Results:'chart-no-axes-combined'};
 let filter={q:'',type:'All stocks',sort:'rank',asc:true,p:0};
 const motion=localStorage.getItem('strataMotion')??(matchMedia('(prefers-reduced-motion: reduce)').matches?'off':'on');
 document.body.classList.toggle('still',motion==='off');
@@ -52,6 +52,7 @@ async function start(first=true){
 function render(){
  nav();health();
  if(page==='Dashboard'||page==='Stock')editionPage(page==='Stock');
+ else if(page==='History')openArchive();
  else if(page==='Results')editionResults();
  else if(page==='Session')sessionPage();
  else explorer();
@@ -132,7 +133,7 @@ function restore(){document.body.classList.remove('locked');$('#chart')?.classLi
 async function route(e,internal=false){
  const b=e.target.closest('button, [data-stock]');if(!b)return;
  const {page:next,action:a,val,stock}=b.dataset;
- if(next){if(!M)return;filter.p=0;filter.type='All stocks';filter.q='';return visit(next)}
+ if(next){if(!M)return;filter.p=0;filter.type='All stocks';filter.q='';return next==='History'?visit(next,''):visit(next)}
  if(stock)return visit('Stock',stock);
  if(a==='account'&&!memberInfo){window.member?.login();return}
  if(!internal&&a==='why')return visit(page,val||S.key,'why');
