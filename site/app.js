@@ -14,7 +14,7 @@ const title=(name,aux='')=>`<div class="paneltitle"><h2>${name}</h2>${aux}</div>
 const stamp=r=>`<span class="chg ${tone(r.change)}">${I(r.change>=0?'trending-up':'trending-down',14)}${pc(r.change)}</span>`;
 const icons=()=>lucide.createIcons({attrs:{'stroke-width':1.8}});
 let M,S,stocks=[],page='Dashboard',section='Overview',sub='Forward test',cohort=0,watch=new Set(JSON.parse(localStorage.strataWatch||'[]')),toastTimer,scanTimer,detailToken=0;
-const tabs={Dashboard:'layout-dashboard',Session:'activity',Explorer:'scan-search',Watchlist:'star',Results:'chart-no-axes-combined'};
+const tabs={Dashboard:'chart-spline',Session:'activity',Explorer:'scan-search',Watchlist:'star',Results:'chart-no-axes-combined'};
 let filter={q:'',type:'All stocks',sort:'rank',asc:true,p:0};
 const motion=localStorage.getItem('strataMotion')??(matchMedia('(prefers-reduced-motion: reduce)').matches?'off':'on');
 document.body.classList.toggle('still',motion==='off');
@@ -31,7 +31,7 @@ function badge(r){
  return `<span class="logo" style="background:${color}">${txt}</span>`
 }
 function nav(){
- $('#nav').innerHTML=Object.entries(tabs).map(([t,i])=>`<button data-page="${t}" class="${page===t?'selected':''}">${I(i,17)}<span>${t}</span></button>`).join('')
+ $('#nav').innerHTML=Object.entries(tabs).map(([t,i])=>`<button data-page="${t}" class="${page===t?'selected':''}">${I(i,17)}<span>${t==="Dashboard"?"Forecasts":t}</span></button>`).join('')
 }
 function modalView(content,cls=''){
  app.hidden=true;modal.hidden=false;modal.className='toolpage '+cls;modal.innerHTML=backlink()+content;icons()
@@ -62,8 +62,7 @@ function relief(){
  return `<svg class="relief" viewBox="0 0 900 78" preserveAspectRatio="none" aria-hidden="true"><g stroke="currentColor" stroke-width=".85" fill="none">${lines}</g></svg>`
 }
 function topbar(t,extra=''){
- const close=page==='Dashboard';
- return `<div class="topbar ${close?'mast':''}"><div class="row"><h1>${close?'The <em>Close</em>':t}</h1>${extra}${close?act('profile',`<span id="deskName">${esc(localStorage.strataDesk||'My desk')}</span>${I('pencil',12)}`,'byline','title="Name your research desk"'):''}</div>${close?relief():''}<div class="row meta"><span class="eod"><i></i>Score date</span><span class="date">${I('calendar-days',15)}${day(M.asof,true)}</span></div></div>`
+ return `<div class="topbar"><div class="row"><h1>${t}</h1>${extra}</div><div class="row meta"><span class="eod"><i></i>Last close</span><span class="date">${I('calendar-days',15)}${day(M.asof,true)}</span></div></div>`
 }
 function noteKey(){return 'strataNote.'+(memberInfo?memberInfo.uid+'.':'')+S.key}
 function deskEditor(profile){
@@ -97,7 +96,7 @@ function scoreCard(){
  ${act('stress',I('list-filter',17)+' Rank stability '+I('arrow-up-right',15),'primary')}</section>`
 }
 function explorer(){
- app.innerHTML=topbar(page==='Watchlist'?'Watchlist':'Stock explorer')+`<section class="panel paged"><div class="subhead filters"><div class="row"><div class="input">${I('search')}<input id="find" placeholder="Filter by company or ticker" value="${esc(filter.q)}" aria-label="Filter stocks"></div><select id="type" aria-label="Filter stocks by group">${(['All stocks','Eligible','NSE','BSE','70+ score','Rising scores','Falling scores','Volume surge','Breakout','Cup & handle']).map(t=>`<option ${t===filter.type?'selected':''}>${t}</option>`).join('')}</select></div></div><div id="stocktable"></div></section>`
+ app.innerHTML=topbar(page==='Watchlist'?'Watchlist':'Stock explorer')+`<section class="panel paged"><div class="subhead filters"><div class="row"><div class="input">${I('search')}<input id="find" placeholder="Filter by company or ticker" value="${esc(filter.q)}" aria-label="Filter stocks"></div><select id="type" aria-label="Filter stocks by group">${(['All stocks','Forecast available','Projected rise','Projected fall','Eligible','NSE','BSE','70+ score','Rising scores','Falling scores','Volume surge','Breakout','Cup & handle']).map(t=>`<option ${t===filter.type?'selected':''}>${t}</option>`).join('')}</select></div></div><div id="stocktable"></div></section>`
  list()
 }
 const match=(r,q)=>[r.sym,r.name,r.sector,r.code,r.ex==='BSE'?r.key.slice(2):null].some(x=>String(x||'').toLowerCase().includes(q.toLowerCase()))
@@ -143,10 +142,13 @@ async function route(e,internal=false){
  
  if(!M)return;
  switch(a){
+ case 'allForecasts':filter.type='Forecast available';filter.p=0;filter.q='';visit('Explorer');break;
+ case 'range':forecastGuide();break;
  case 'profile':deskEditor(true);break;
  case 'journal':deskEditor(false);break;
  case 'search':
   modalView(dialogHead('Search stocks')+`<div class="input">${I('search')}<input placeholder="Company, symbol or BSE code" id="query" autocomplete="off" aria-label="Stock search"></div><div id="matches"></div>`);lookup();$('#query').focus();break;
+ case 'channel':chartState.window=Number(val);chartState.trend=true;chartState.period=val==='45'?'3M':'1M';updateChart();break;
  case 'period':chartState.period=val;updateChart();break;
  case 'line':case 'candle':chartState.type=a;updateChart();break;
  case 'layers':layers();break;
@@ -156,7 +158,7 @@ async function route(e,internal=false){
  case 'watch':saveStar(val);list();break;
  case 'account':accountPage();break;
  case 'signout':await window.member.logout();break;
- case 'check':await pollMarket();notice(issue||'Checked for updates');break;
+ case 'check':if(checking)return;b.classList.add('spinning');await pollMarket();b.classList.remove('spinning');notice(issue||'Checked at '+istClock()+' IST · Last close '+day(M.asof));break;
  case 'settings':sourceView();break;
  case 'motion':document.body.classList.toggle('still');localStorage.strataMotion=document.body.classList.contains('still')?'off':'on';sourceView();break;
  case 'method':method();break;

@@ -22,7 +22,7 @@ function ring(score,rank,total){
  <div><b>${score==null?'—':n}</b><small>OUT OF 100</small></div><span>${rank?'RANK '+rank+' / '+total:'UNRANKED'}</span></div>`
 }
 const spans={'1W':5,'1M':21,'2M':43,'3M':64,'6M':130};
-let observer,chartState={period:'2M',type:'line',trend:true,box:false,avg:false,levels:false,bench:false};
+let observer,chartState={period:'2M',type:'line',trend:true,window:20,box:false,avg:false,levels:false,bench:false};
 function attachGraph(r){
  if(observer)observer.disconnect();
  const el=document.querySelector('#plot');if(!el)return;
@@ -32,7 +32,9 @@ function attachGraph(r){
 function graph(el,r){
  const W=Math.floor(el.clientWidth),H=Math.floor(el.clientHeight);if(W<170||H<110)return;
  let st=chartState,history=priceBars(r),bars=history.slice(-spans[st.period]),n=bars.length,cs=bars.map(b=>b[4]),last=cs[n-1],start=cs[0],positive=last>=start,col=positive?green:red,line=st.type==='line';
- const tagWidth=Math.max(60,13+money(last).length*6.9),width=W-tagWidth-4,left=8,edge=width-10,top=13,bottom=Math.floor(H*.745),vbottom=H-24;
+ const f=datedForecast(r), live=!!latestQuote(r), pred=f&&(!live||latestQuote(r).day===currentBatch()?.dates[0])?f:null;
+ const horizon=pred?Math.min(122,Math.floor((W-70)*.275)):0;
+ const tagWidth=Math.max(60,13+money(last).length*6.9),width=W-tagWidth-4,left=8,edge=width-10-horizon,top=13,bottom=Math.floor(H*.745),vbottom=H-24;
  const x=i=>n<2?(edge+left)/2:left+i*(edge-left)/(n-1)
  let extras=st.levels&&r.plan?[r.plan.target,r.plan.stop]:[];
  if(st.box)extras.push(...r.box);
@@ -46,6 +48,14 @@ function graph(el,r){
    if(key&&values.length<2)key.textContent='Nifty 50 unavailable';
    if(values.length>=2)extras.push(...values)
  }
+ const ch=trendBand(r,st.window);
+ let lines=[];
+ if(st.trend&&ch){
+   const j=n-1-(live?1:0),i=Math.max(0,j-st.window+1);
+   lines=[ch.end,ch.upper,ch.lower].map(v=>[i,v-(j-i)*ch.slope,j,v]);
+   for(const l of lines)extras.push(l[1],l[3])
+ }
+ if(pred)extras.push(...pred.low.slice(1),...pred.high.slice(1));
  const prices=line?cs:bars.flatMap(b=>[b[2],b[3]]);
  let avg=cs.map((c,i)=>{const j=history.length-n+i;return j<19?null:history.slice(j-19,j+1).reduce((a,b)=>a+b[4],0)/20})
  if(st.avg)extras.push(...avg.filter(t=>t!=null));
@@ -67,7 +77,7 @@ function graph(el,r){
   let v=lo+(hi-lo)*i/(tickN-1),yy=y(v);svg+=ln(1,yy,width,yy,'#353536','3 5');
   if(Math.abs(yy-end)>16)svg+=textAt(W-4,yy+3,fmt(v,hi<100?2:hi<1000?1:0),'end')
  }
- const nx=Math.min(n,Math.max(3,Math.min(7,Math.floor(width/75))));
+ const nx=Math.min(n,Math.max(2,Math.min(7,Math.floor(edge/67))));
  for(let i=0;i<nx;i++){
   let j=Math.round(i*(n-1)/Math.max(1,nx-1)),xx=x(j);
   if(i&&i<nx-1)svg+=ln(xx,top,xx,vbottom,'#2b2c2d','3 6')
@@ -114,9 +124,21 @@ function graph(el,r){
    svg+=ln(x(i),y(b[3]),x(i),y(b[2]),color)+'<rect x="'+(x(i)-ww/2)+'" width="'+ww+'" y="'+Math.min(y(b[1]),y(b[4]))+'" height="'+Math.max(1,Math.abs(y(b[1])-y(b[4])))+'" fill="'+color+'" rx=".6"/>'
   })
  }
- if(st.trend&&n>2){
-  const mid=(n-1)/2,m=cs.reduce((t,v)=>t+v,0)/n,s=cs.reduce((t,v,i)=>t+(i-mid)*v,0)*12/(n*n*n-n);
-  svg+='<g clip-path="url(#clip)">'+ln(x(0),y(m-s*mid),edge,y(m+s*mid),'#ffb176ce','6 5',1.45)+'</g>'
+ if(lines.length){
+   lines.forEach(([i,from,j,to],k)=>{svg+=ln(x(i),y(from),x(j),y(to),k?'#ffc59088':'#ffab68',k?'2 4':'6 4',k?1.05:1.6)})
+ }
+ let fx=[];
+ if(pred){
+   const fc='#87bdff',a=x(n-1-(live?1:0)),b=live?edge:edge+horizon*.49,c=edge+horizon;
+   fx=[b,c];
+   const yy=y(pred.reference);
+   svg+='<g class="forecast-cone"><path d="M'+a+' '+yy+' L'+b+' '+y(pred.high[1])+' L'+c+' '+y(pred.high[2])+' L'+c+' '+y(pred.low[2])+' L'+b+' '+y(pred.low[1])+' Z" fill="#70aaff" fill-opacity=".15" stroke="#91bdff" stroke-opacity=".38" stroke-width="1"/>';
+   svg+=ln(a,yy,b,y(pred.estimate[1]),fc,'4 3',2)+ln(b,y(pred.estimate[1]),c,y(pred.estimate[2]),fc,'4 3',2);
+   fx.forEach((pos,j)=>{
+     svg+=ln(pos,y(pred.low[j+1]),pos,y(pred.high[j+1]),'#87bdff80','2 3')+'<circle cx="'+pos+'" cy="'+y(pred.estimate[j+1])+'" r="3.5" fill="#0e1824" stroke="'+fc+'" stroke-width="2"/>';
+     if((!live||j)&&(!j?b-a>=44:true))svg+=textAt(pos,H-4,day(currentBatch().dates[j]),'middle',fc)
+   });
+   svg+=textAt((b+c)/2,vbottom-7,'EST.','middle',fc)+'</g>'
  }
  if(st.avg&&avg.some(a=>a!=null))svg+='<path fill="none" d="'+pathOf(avg.map((a,i)=>a!=null?[x(i),y(a)]:null).filter(Boolean))+'" stroke="#eab865" stroke-width="1.65"/>'
  if(values.length>=2){
@@ -137,10 +159,38 @@ function graph(el,r){
   el.lastPointer={clientX:e.clientX};
   const xx=e.clientX-el.getBoundingClientRect().left,j=Math.min(n-1,Math.max(0,Math.round((xx-left)/(edge-left)*(n-1))))
   const b=bars[j],cross=el.querySelector('#cross'),tip=el.querySelector('.tooltip');
+  if(pred&&xx>edge+(live?5:Math.max(4,horizon*.18))){
+    const k=xx<(fx[0]+fx[1])/2?1:2;
+    cross.style.visibility='hidden';
+    tip.innerHTML='<strong>'+day(currentBatch().dates[k-1],true)+' · Forecast</strong><div>Est. close <b>'+money(pred.estimate[k])+'</b></div><div>Low <b>'+money(pred.low[k])+'</b></div><div>High <b>'+money(pred.high[k])+'</b></div>';
+    tip.style.display='block';tip.style.left=Math.max(0,fx[k-1]-190)+'px';return
+  }
   cross.style.visibility='visible';cross.setAttribute('transform','translate('+x(j)+' 0)');cross.lastChild.setAttribute('cy',y(b[4]))
   tip.innerHTML='<strong>'+day(b[0],true)+'</strong><div>'+(b[0]===latestQuote(r)?.day?'Last':'Close')+' <b>'+money(b[4])+'</b></div><div>Volume <b>'+(b[5]==null?'—':count(b[5]))+'</b></div>';
   if(values.length>=2&&adjusted[j]!=null)tip.innerHTML+='<div>Nifty 50 (reb.) <b>'+money(adjusted[j])+'</b></div>'
   tip.style.display='block';tip.style.left=Math.max(0,Math.min(W-184,xx>W/2?x(j)-195:x(j)+15))+'px'
  };
  el.onpointerleave=()=>{el.lastPointer=null;el.querySelector('#cross').style.visibility='hidden';el.querySelector('.tooltip').style.display='none'}
+}
+
+function trendBand(r,m){
+ const a=r.bars?.slice(-m);
+ if(!a||a.length<m)return null;
+ const t0=(m-1)/2;
+ const mean=a.reduce((s,b)=>s+b[4],0)/m;
+ const slope=a.reduce((s,b,i)=>s+(i-t0)*b[4],0)*12/(m*m*m-m);
+ const fit=i=>mean+slope*(i-t0);
+ const quant=(column,p)=>{
+   const d=a.map((b,i)=>b[column]-fit(i)).sort((a,b)=>a-b),j=p*(m-1),k=Math.floor(j);
+   return d[k]+(d[k+1]-d[k])*(j-k)
+ };
+ const end=fit(m-1);
+ return {slope,end,upper:end+quant(2,.9),lower:end+quant(3,.1)}
+}
+function trendReadout(r){
+ const band=trendBand(r,chartState.window);
+ if(!band)return '';
+ const pace=100*band.slope/r.close;
+ return `<div class="trendRead"><div class="bandSwitch" aria-label="Trend length">${[10,20,45].map(n=>act("channel",n+"D",chartState.window===n&&chartState.trend?"selected":"",'data-val="'+n+'" aria-pressed="'+(chartState.window===n&&chartState.trend)+'"')).join('')}</div>
+ <span>Slope <b class="${tone(pace)}">${pc(pace)}/day</b></span><span>Support <b>${money(band.lower)}</b></span><span>Resistance <b>${money(band.upper)}</b></span></div>`
 }

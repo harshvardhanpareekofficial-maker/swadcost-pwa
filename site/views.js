@@ -1,4 +1,4 @@
-const toolsList=['profile','journal','search','settings','stress','method','account','layers','coverage','breadth'];
+const toolsList=['range','profile','journal','search','settings','stress','method','account','layers','coverage','breadth'];
 function initPages(){
  window.addEventListener('popstate',()=>showAddress().catch(err=>notice(err.message)));
  window.history.scrollRestoration='manual';
@@ -22,7 +22,7 @@ async function showAddress(scroll=true){
  }
 
  document.body.classList.remove('locked');modal.innerHTML='';modal.hidden=true;app.hidden=false;
- document.title='Strata · '+(page==='Stock'?S.name:page);
+ document.title='Strata · '+(page==='Stock'?S.name:page==='Dashboard'?'Forecasts':page);
  if(toolsList.includes(tool)&&(tool!=='account'||memberInfo)){
     nav();app.hidden=true;app.innerHTML='';
     await route({target:{closest:()=>({dataset:{action:tool}})}},true);

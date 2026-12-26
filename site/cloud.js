@@ -1,13 +1,19 @@
 const endpoint='https://strata-hvp-2026.web.app/';
 let publication=null,report=null,checking=false,memberInfo=null,issue='',lastEdition='';
 async function readData(url,timeout=12000){
- const response=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(timeout)});
+ const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(timeout)});
  if(!response.ok)throw Error('Could not reach the latest scan.');
  return response.json()
 }
 function prepare(d){
  if(!Array.isArray(d.stocks)||!d.stocks.length||!d.dates?.length||!d.comparison?.ready)throw Error('Edition incomplete.');
+ const f=d.forecast?.current;
+ if(f&&(f.signal!==d.asof||f.rows.length!==5||!f.sheet||f.rows.some((r,i)=>r.key!==d.shortlist[i]||!f.sheet[r.key]||r.estimate.some((p,j)=>p!==f.sheet[r.key].estimate[j]))||!(f.signal<f.dates[0]&&f.dates[0]<f.dates[1])||!(Date.parse(f.created)<Date.parse(f.dates[0]+'T09:15:00+05:30'))))throw Error('Forecast dates or prices are inconsistent.');
  for(const s of d.stocks){
+  const q=f?.sheet[s.key];
+  if(q&&(q.reference!==s.close||q.estimate.length!==3||q.estimate.some((v,i)=>!Number.isFinite(v)||!(0<q.low[i]&&q.low[i]<=v&&v<=q.high[i]))))throw Error('Inconsistent projection.');
+  s.est=q?.estimate[2]??null;
+  s.changeEst=s.est==null?null:movePct(s.est,s.close);
   s.delta=s.previous==null||s.score==null?null:s.score-s.previous;
   s.five=s.weekAgo==null||s.score==null?null:s.score-s.weekAgo;
  }
@@ -32,22 +38,46 @@ function prepare(d){
  }
  return d
 }
+// Keep a verified public snapshot for outages. Never persist private account data.
+const publicCache='strata-public-v1';
+async function readEdition(info,text){
+ if(!text||text.length>10000000)throw Error('Incomplete edition');
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+ const revision=Array.from(new Uint8Array(bytes).slice(0,8),b=>b.toString(16).padStart(2,'0')).join('');
+ if(revision!==info.revision)throw Error('Waiting for matching data');
+ const data=prepare(JSON.parse(text));
+ if(info.asof!==data.asof)throw Error('Wrong edition');
+ return data
+}
+async function savedEdition(){
+ try{
+   const cache=await caches.open(publicCache);
+   const stored=await (await cache.match('/saved-public')).json();
+   const data=await readEdition(stored.info,stored.text);
+   lastEdition=stored.info.revision;report=stored.info;
+   return data
+ }catch{return prepare(await readData('/edition.json'))}
+}
 async function refreshPublished(){
- const info=await readData(endpoint+'status.json',7500);
+ const info=await readData(endpoint+'status.json?check='+Math.floor(Date.now()/15000),9000);
  if(!/^[a-f0-9]{16}$/.test(info.revision)||!info.updated)throw Error('No valid status available.');
- if(report&&report.updated>info.updated)return false;
+ if(report&&report.updated>info.updated)throw Error('Older status response');
  const changed=lastEdition!==info.revision;
  if(changed){
-   const data=prepare(await readData(endpoint+'edition.json?edition='+info.revision,18000));
-   if(data.asof!==info.asof)throw Error('Waiting for a consistent edition.');
-   publication=data;lastEdition=info.revision
+   if(publication&&info.asof<publication.asof)throw Error('Older edition');
+   const file=await fetch(endpoint+'edition.json?edition='+info.revision,{cache:'no-store',signal:AbortSignal.timeout(18000)});
+   if(!file.ok)throw Error('Unable to fetch forecasts');
+   const text=await file.text();
+   const data=await readEdition(info,text);
+   publication=data;lastEdition=info.revision;
+   if('caches' in window)caches.open(publicCache).then(c=>c.put('/saved-public',new Response(JSON.stringify({info,text})))).catch(()=>{})
  }
  report=info;issue='';return changed
 }
 async function deskData(path){
  if(path==='status')return {ready:true};
  if(!publication){
-   try{await refreshPublished()}catch{issue='Cloud check unavailable. Showing the saved edition.';publication=prepare(await readData('/edition.json'))}
+   try{await refreshPublished()}catch{issue='Cloud check unavailable. Showing the saved edition.';publication=await savedEdition()}
  }
  if(path==='market')return publication;
  if(path==='all')return publication.stocks;
@@ -61,12 +91,16 @@ async function deskData(path){
  throw Error('No results available.')
 }
 const stampTime=t=>t?day(t.slice(0,10))+' · '+t.slice(11,16)+' IST':'Awaiting first scan';
-const isLate=()=>report&&Date.now()-Date.parse(report.updated)>(report.open?55:140)*60000;
+const isLate=()=>report&&Date.now()-Date.parse(report.updated)>(phaseNow()==='Market open'?55:140)*60000;
 function health(){
  const status=document.getElementById('status');
  if(!status||!M)return;
- let old=Date.now()-Date.parse(M.asof+'T15:30:00+05:30')>100*3600000;
- let warning=issue||(isLate()?'Cloud check delayed. Showing the most recent completed scan.':old?'The last complete close is over four days old.':'');
+ const state=forecastState();
+ let old=state==='Awaiting close data';
+ if(!issue&&old){
+   status.innerHTML='<div class="warning">The first forecast session has ended. Waiting for both exchange files. Showing the previous forecast for comparison.</div>';return
+ }
+ let warning=issue||(isLate()?'Cloud check delayed. Showing the last completed scan.':!currentBatch()?'No pre-open estimates are available for this edition.':'');
  status.innerHTML=warning?' <div class="warning">'+esc(warning)+'</div>':''
 }
 function pulseLink(){
@@ -78,13 +112,22 @@ async function pollMarket(){
  try{
    const changed=await refreshPublished();
    if(changed||publication!==M){
-     if(modal.hidden&&!$('#chart.full')){await start(false);notice('New scores available · '+day(M.asof,true))}
+     if(modal.hidden&&!$('#chart.full')){await start(false);notice('Updated forecast data · '+day(M.asof,true))}
    }else if(page==='Session')sessionPage();
    else if($('.feedlink')){$('.feedlink').outerHTML=pulseLink();icons()}
  }catch{issue='Unable to check for updates. Showing the last completed scan.'}
- finally{health();checking=false}
+ finally{health();checking=false;refreshClock()}
 }
-setInterval(pollMarket,180000);
+let clockState='';
+function refreshClock(){
+ if(!M||!$('#deskclock'))return;
+ const state=istDate()+forecastState()+phaseNow();
+ if(clockState&&state!==clockState){if(!modal.hidden||$('#chart.full')||page!=='Dashboard')return;clockState=state;render();return}
+ clockState=state;
+ $('#deskclock').innerHTML=timeStrip();icons()
+}
+setInterval(()=>{if(!document.hidden){refreshClock();health()}},30000);
+setInterval(pollMarket,60000);
 addEventListener('online',pollMarket);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollMarket()});
 function sessionPage(){
@@ -93,7 +136,7 @@ function sessionPage(){
  const recent=r.rows.filter(s=>s.strength?.length);
  const value=q=>q.strength?.at(-1);
  app.innerHTML=`<div class="reading tape">${backlink()}<div class="bighead"><div><span class="mono copper">India &nbsp; / &nbsp; ${stampTime(r.updated)}</span><h1>Market <em>session.</em></h1></div><span class="statusLabel">${isLate()?'Delayed':esc(r.phase)}${r.reason?' · '+esc(r.reason):''}</span></div>
- <p class="studyIntro">Strata checks the shortlist, active paper tests, a rotating group of stocks and the Nifty 50 during market hours. It checks the daily exchange files around the clock. The full rankings change when a new complete close arrives.</p>
+ <p class="studyIntro">Strata checks the shortlist, active paper tests, a rotating group of stocks and the Nifty 50 during market hours. It checks the daily exchange files around the clock. Each forecast stays fixed for comparison. A new complete close enables the next pre-open forecast.</p>
  <div class="pulseStat"><div><span>Last cloud run</span><b>${stampTime(r.updated)}</b></div><div><span>Last session check</span><b>${stampTime(r.checked)}</b></div><div><span>Session feeds returned</span><b>${r.received} / ${r.requested}</b></div><div><span>Last complete close</span><b>${day(r.asof,true)}</b></div></div>
  <div class="benchmark"><h2>Intraday strength</h2><p>Each point shows the share of the last 12 five-minute intervals that ended higher. The first interval compares with the opening price. The first hour uses available intervals. Observations may be delayed.</p>
  <div class="scroll"><table><thead><tr><th>Instrument</th><th>Last observation</th><th>Strength</th><th>Higher intervals</th><th>Reading</th></tr></thead><tbody>${r.rows.map(q=>`<tr><td>${q.key==='NIFTY'?'Nifty 50':`<button data-stock="${esc(q.key)}">${esc(q.sym)}</button>`}</td><td>${q.end?stampTime(q.end):'Unavailable'}</td><td>${q.strength?.length>1?spark(q.strength,value(q)>=50?green:red,95,26):'—'}</td><td>${value(q)!=null?value(q)+'%':'—'}</td><td>${q.failed?'Latest request failed':esc(q.status)}${q.gap?' · '+q.gap+' missing':''}</td></tr>`).join('')}</tbody></table></div>
