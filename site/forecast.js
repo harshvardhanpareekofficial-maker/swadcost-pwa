@@ -31,6 +31,7 @@ function timeStrip(){
  ${icon('check','refresh-cw','Check for new forecasts','recheck')}</div></div>`
 }
 function forecastHeader(){
+ if(growthBatch())return growthHeader();
  const f=currentBatch(), state=forecastState();
  const available=f&&state!=='Awaiting close data', validation=f?.validation;
  const tickerCount=f?Object.keys(f.sheet).length:0;
@@ -50,6 +51,7 @@ function forecastHeader(){
  <div class="verdict"><div><span class="outlookIcon">${I('scan-line',19)}</span><b>${verdict}</b><span>${summary}</span></div><button data-page="Results">${validation?'Check accuracy':'Model results'} ${I('arrow-right',15)}</button></div>`
 }
 function forecastRail(s){
+ if(growthPick(s))return growthRail(s);
  const f=currentBatch(),q=datedForecast(s);
  if(!q)return `<section class="panel fcRail">${title('Price forecast')}<p>${f?'Insufficient recent trading history or a price discontinuity.':'No forecast was locked before the open.'}</p>${act('coverage','View coverage','btn')}</section>`;
  const delta=movePct(q.estimate[2],q.reference),clear=q.low[2]>q.reference||q.high[2]<q.reference;
@@ -62,6 +64,7 @@ function forecastRail(s){
  </section>`
 }
 function forecastTable(){
+ if(growthBatch())return growthTable();
  const f=currentBatch();
  if(!f)return '';
  return `<section class="fbook"><div class="bookhead"><div><h2>Five-stock forecast</h2><p>${forecastState()==='Awaiting close data'?'Archived · ':''}Locked ${stampTime(f.created)} · Changes from the ${day(M.asof)} close</p></div>
@@ -72,6 +75,7 @@ function forecastTable(){
  <p>The paper plan uses the actual ${day(f.dates[0])} open if it falls between the stop and target. Those two levels are exit rules. The estimates above are model predictions. No orders are placed.</p></section>`
 }
 function forecastGuide(){
+ if(growthBatch())return growthGuide();
  modalView(dialogHead('How the forecast works')+`<h3>Three estimates per stock</h3>
  <p>Strata estimates the next session’s opening and closing prices and the following close. It compares the slopes of 10, 20 and 45 trading observations, distance to support and resistance, market moves, volatility and volume. Only data available before the forecast is used.</p>
  <p>The chart shows how the trend changes across 10, 20 or 45 sessions. Its slope is the average fitted rupee change per session divided by the latest close. The dotted projection shows estimated closes. The shaded area scales past errors to the stock’s volatility. Its width uses the 80th percentile of absolute errors on historical top-five picks. It can miss the actual price, especially for less actively traded stocks.</p>
@@ -80,6 +84,7 @@ function forecastGuide(){
  <button class="primary" data-page="Results">See model results ${I('arrow-right',15)}</button>`)
 }
 function forecastLevels(){
+ if(growthPick(S))return '';
  const f=currentBatch(),q=f?.rows.find(r=>r.key===S.key);
  if(!q)return levels();
  return `<section class="panel paperlevels"><div class="paneltitle"><h2>${esc(S.sym)} · Paper plan</h2>${pill('Simulation')}</div><div>
@@ -95,7 +100,7 @@ function projectionResults(){
  const v=f?.validation,score=n?100*hits/n:null;
  const byMarket=h.reduce((r,b)=>[r[0]+b.market[0]+b.market[2],r[1]+b.market[1]+b.market[3]],[0,0]);
  const outcome=(actual,d)=>actual==null?(d<=M.asof?'Missing':'Pending'):money(actual);
- return `<div class="benchmark"><h2>Price forecasts</h2>
+ return `<div class="benchmark"><h2>Two-session price forecasts</h2><p>These are the original score-based picks. Their shorter model predicts the next two closes independently of the four-session growth list.</p>
  <p class="proof">${n?'<b>'+fmt(score)+'%</b> · '+hits+' of '+n+' directions correct on the frozen five.':'<b>Awaiting actual prices</b> · No completed forward checks yet.'} Goal above 93% · ${n&&score>93?'Above threshold in this sample only.':'Unmet.'}</p>
  <p>We check whether each of the next two closes went up, down or stayed flat against the original close. Open estimates are measured separately. Results cover up to 20 previous batches. Missing prices stay ungraded.</p>
  ${byMarket[1]?'<p>Across the full forecast universe, '+count(byMarket[0])+' / '+count(byMarket[1])+' observed close directions were correct ('+fmt(100*byMarket[0]/byMarket[1])+'%).</p>':''}

@@ -55,7 +55,7 @@ function render(){
  else if(page==='Results')editionResults();
  else if(page==='Session')sessionPage();
  else explorer();
- icons();watchPrices()
+ icons();watchPrices();updateGrowthTape()
 }
 function relief(){
  const lines=Array.from({length:24},(_,i)=>`<path d="M0 ${34+.9*i}C114 ${46+i} 135 ${-20+i*3} 238 ${28+i*1.5} S349 ${59-i*2.4} 426 ${34-i*1.15} S527 ${4+i*3.3} 598 ${24+1.7*i} S754 ${54-2*i} 900 33"/>`).join('');
@@ -135,6 +135,7 @@ async function route(e,internal=false){
  if(next){if(!M)return;filter.p=0;filter.type='All stocks';filter.q='';return visit(next)}
  if(stock)return visit('Stock',stock);
  if(a==='account'&&!memberInfo){window.member?.login();return}
+ if(!internal&&a==='why')return visit(page,val||S.key,'why');
  if(!internal&&toolsList.includes(a))return visit(page,S.key,a);
  if(a==='back'||a==='close')return goBack();
  
@@ -144,6 +145,7 @@ async function route(e,internal=false){
  switch(a){
  case 'allForecasts':filter.type='Forecast available';filter.p=0;filter.q='';visit('Explorer');break;
  case 'range':forecastGuide();break;
+ case 'why':growthEvidence();break;
  case 'profile':deskEditor(true);break;
  case 'journal':deskEditor(false);break;
  case 'search':

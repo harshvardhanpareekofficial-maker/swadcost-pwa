@@ -137,7 +137,7 @@ function paintQuotes(){
    $('#chart .quote').innerHTML=quoteRow(S);graph(plot,S);
    if(plot.matches(':hover')&&plot.lastPointer)plot.onpointermove(plot.lastPointer)
  }else if(changedQuotes.has(S.key)&&$('#chart .quote'))$('#chart .quote').innerHTML=quoteRow(S);
- changedQuotes.clear()
+ updateGrowthTape();changedQuotes.clear()
 }
 function watchPrices(){
  if(!M||!S)return;

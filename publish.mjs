@@ -5,6 +5,7 @@ const files=[
   "app.js",
   "chart.js",
   "desk.css",
+  "growth.js",
   "forecast.css",
   "forecast.js",
   "edition.css",
@@ -34,6 +35,8 @@ const files=[
 ];
 const data=JSON.parse(readFileSync('site/edition.json','utf8'));
 if(data.stocks.some(s=>['factors','without','path','volume','weights','experiments','candidates'].some(k=>k in s)))throw Error('Invalid public snapshot');
+const growth=data.growth.current;
+if(!growth||growth.rows.length!==5||growth.date!==data.asof||growth.rows.some(q=>q.reference!==q.bars.at(-1)[4]||q.reference!==data.stocks.find(s=>s.key===q.key)?.close))throw Error('Missing growth projection');
 const batch=data.forecast.current;
 if(!batch||batch.signal!==data.asof||batch.rows.length!==5||batch.rows.some((q,i)=>q.key!==data.shortlist[i]||q.reference!==data.featured[q.key].at(-1)[4]||q.estimate.some(x=>!(x>0))))throw Error('Invalid forecast');
 const selected=data.shortlist??data.stocks.slice(0,5).map(s=>s.key);

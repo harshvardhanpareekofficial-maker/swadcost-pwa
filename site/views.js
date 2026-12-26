@@ -1,4 +1,4 @@
-const toolsList=['range','profile','journal','search','settings','stress','method','account','layers','coverage','breadth'];
+const toolsList=['why','range','profile','journal','search','settings','stress','method','account','layers','coverage','breadth'];
 function initPages(){
  window.addEventListener('popstate',()=>showAddress().catch(err=>notice(err.message)));
  window.history.scrollRestoration='manual';

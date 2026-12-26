@@ -97,3 +97,22 @@
 @media(max-width:1120px){.edition .chart .legend{gap:10px}.edition .chart .legend small{display:none}.scoreMarker{font-size:10px}.charticons .journal span{display:none}}
 @media(max-width:540px){.trendRead{font-size:10px}.bandSwitch button{font-size:10px;padding:4px}.quoteArea{gap:6px}.scoreMarker{padding-left:5px;font-size:9px}.edition .chart .legend{gap:7px}.legend span{gap:4px}.edition footer{flex-wrap:wrap;gap:10px}.edition footer>span{display:none}}
 @media(max-width:380px){.trendRead{flex-wrap:wrap}.bandSwitch button{padding:4px 3px}.trendRead>span{font-size:9px}}
+
+.bang{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border:1px solid #e79369;border-radius:50%;color:#ffc291;font:600 13px Inter,sans-serif;background:#3c271b}
+.whyPick{font-size:12px;color:var(--cu);font-weight:530;gap:6px}.whyPick:hover .bang{background:var(--cu);color:#151413}
+.railhead .whyPick{font:11px Plex,monospace;max-width:49%;overflow:hidden}.growRail .forecastTotal strong{color:var(--sub);font-weight:460;font-size:12px}
+.growRail .railnote p{font-size:12px;margin:0 0 9px;line-height:1.45}
+.tradeDates{display:flex;flex:1;flex-direction:column;justify-content:space-evenly;min-height:158px}
+.tradeDates .pair{padding:3px 0;margin:0;font-size:13px}
+.tradeDates strong{font-size:14px}.growthBook td small{display:block;font-size:10px;color:var(--sub)}
+.growthBook td:first-child .whyPick{margin-right:9px;padding:5px 1px}.growthBook .plans tr td:nth-child(4),.growthBook .plans tr td:nth-child(5){color:var(--txt)}
+.evidence ul{color:#edc3aa;padding:0 0 0 18px;line-height:1.65}.evidence li+li{margin-top:6px}.evidence .pair strong{text-align:right}.evidence .pair span{flex-shrink:0}
+.edition .mobileNet{display:none}
+@media(max-width:1050px){.growRail .forecastTotal{padding:12px 0}.growRail .fsteps{min-height:0}.growRail .railhead h2{font-size:13px}.railhead .whyPick{font-size:10px}}
+@media(max-width:960px){.edition .mobileNet{display:block;font-size:11px}.edition .pick:has(.mobileNet) .price small,.edition .pick:has(.mobileNet) .asof-mark{display:none}}
+@media(max-width:745px){
+ .grid>.fcRail.growRail .forecastTotal,.detailgrid>.fcRail.growRail .forecastTotal{display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px;padding:0 0 10px}.growRail .forecastTotal>span{display:none}.growRail .forecastTotal>div{margin:0}
+ .growRail .tradeDates{display:grid;grid-template-columns:repeat(3,1fr);min-height:0;gap:5px}.growRail .tradeDates .pair{flex-direction:column;align-items:flex-start;gap:4px;justify-content:flex-start}.tradeDates .pair strong{font-size:13px}.tradeDates .pair span{font-size:11px}
+ .growRail .tradeDates .pair:nth-child(1),.growRail .tradeDates .pair:last-child{display:none}.growRail .railnote p{font-size:11px;display:inline}.growRail .whyPick{font-size:11px;white-space:nowrap}
+ .growthBook .plans td:first-child .whyPick{display:inline-flex}.detailgrid>.growRail{display:flex;gap:12px}.verdict>div>b{max-width:55%}.growRail .railnote button{margin-left:4px}
+}

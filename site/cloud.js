@@ -36,6 +36,19 @@ function prepare(d){
    s.bars=mapHistory(d,s,d.featured[s.key]);
    if(!s.bars.length)throw Error('Could not verify closing prices.')
  }
+ const g=d.growth?.current;
+ if(g){
+    if(g.date!==d.asof||g.rows.length!==5||new Set(g.rows.map(p=>p.key)).size!==5||g.repeated.length>2||!(g.date<g.entry&&g.entry<g.exit)||!(Date.parse(g.created)<Date.parse(g.entry+'T09:15:00+05:30')))throw Error('Invalid growth record');
+    d.picks=g.rows.map((q,i)=>{
+      const s=d.stocks.find(x=>x.key===q.key);
+      if(!s||s.close!==q.reference||s.sym!==q.sym||!Number.isFinite(q.net)||!(q.stop<q.reference&&q.reference<q.target))throw Error('Growth plan mismatch');
+      s.bars=mapHistory(d,s,q.bars);
+      if(!s.bars.length)throw Error('Growth history unavailable');
+      s.growthRank=i+1;s.planNet=q.net;
+      return s
+    });
+    d.repeated=g.repeated
+ }
  return d
 }
 // Keep a verified public snapshot for outages. Never persist private account data.
@@ -100,6 +113,9 @@ function health(){
  if(!issue&&report?.pendingBSE){
    status.innerHTML='<div class="warning">NSE data received for '+day(report.pendingBSE)+'. Waiting for the BSE file. The latest complete prices are from '+day(M.asof,true)+'.</div>';return
  }
+ if(!issue&&M.growth&&!growthBatch()){
+   status.innerHTML='<div class="warning">No pre-open growth list was recorded. The score list below is for reference only.</div>';return
+ }
  if(!issue&&old){
    status.innerHTML='<div class="warning">The first forecast session has ended. Waiting for both exchange files. Showing the previous forecast for comparison.</div>';return
  }
@@ -124,7 +140,7 @@ async function pollMarket(){
 let clockState='';
 function refreshClock(){
  if(!M||!$('#deskclock'))return;
- const state=istDate()+forecastState()+phaseNow();
+ const state=istDate()+forecastState()+phaseNow();updateGrowthTape();
  if(clockState&&state!==clockState){if(!modal.hidden||$('#chart.full')||page!=='Dashboard')return;clockState=state;render();return}
  clockState=state;
  $('#deskclock').innerHTML=timeStrip();icons()
