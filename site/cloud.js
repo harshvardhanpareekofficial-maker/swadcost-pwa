@@ -59,7 +59,7 @@ async function savedEdition(){
  }catch{return prepare(await readData('/edition.json'))}
 }
 async function refreshPublished(){
- const info=await readData(endpoint+'status.json?check='+Math.floor(Date.now()/15000),9000);
+ const info=await readData(endpoint+'status.json?check='+Date.now(),9000);
  if(!/^[a-f0-9]{16}$/.test(info.revision)||!info.updated)throw Error('No valid status available.');
  if(report&&report.updated>info.updated)throw Error('Older status response');
  const changed=lastEdition!==info.revision;
@@ -97,6 +97,9 @@ function health(){
  if(!status||!M)return;
  const state=forecastState();
  let old=state==='Awaiting close data';
+ if(!issue&&report?.pendingBSE){
+   status.innerHTML='<div class="warning">NSE data received for '+day(report.pendingBSE)+'. Waiting for the BSE file. The latest complete prices are from '+day(M.asof,true)+'.</div>';return
+ }
  if(!issue&&old){
    status.innerHTML='<div class="warning">The first forecast session has ended. Waiting for both exchange files. Showing the previous forecast for comparison.</div>';return
  }

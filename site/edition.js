@@ -50,14 +50,14 @@ function editionResults(){
  <div class="benchmark"><h2>Historical comparison · positive after costs</h2><p>${day(g.first,true)} – ${day(g.last,true)} · ${g.tested} signal dates · ${g.excluded} excluded</p>
  <div class="scroll"><table><thead><tr><th>Model</th><th>Correct</th><th>Hit rate</th><th>Mean two-day move</th></tr></thead><tbody>${tr('Original',g.original)+tr('Challenger',g.challenger)}</tbody></table></div>
  <p>Five stocks per date. Each of the next two closes had to beat the first open after 0.20% costs. These observations overlap. The two-day move uses the second close.</p></div>
- <div class="benchmark"><h2>Original forward test · ${day(t.dates[0])} and ${day(t.dates[1],true)}</h2><p>${esc(t.state)} at publication · ${t.done} / ${t.total} checked. More than 95% requires ten correct calls. Even a perfect result across two days cannot establish consistent accuracy.</p>${forwardReport(t,g)}</div></div>`;icons()
+ <div class="benchmark"><h2>Original forward test · ${day(t.dates[0])} and ${day(t.dates[1],true)}</h2><p>${esc(t.state)} at publication · ${t.done} / ${t.total} checked. This earlier test kept its original 95% threshold and requires all ten checks. The new directional forecast goal is above 93%. Even a perfect result across two days cannot establish consistent accuracy.</p>${forwardReport(t,g)}</div></div>`;icons()
 }
 function editionInfo(){
  return `<div class="counts">${row('NSE listings',count(M.sizes[0]))+row('BSE listings',count(M.sizes[1]))+row('Verified stocks after deduplication',count(M.unique))+row('Price forecasts',count(Object.keys(currentBatch()?.sheet||{})))+row('Ownership records',count(M.owners))+row('Financial ratio coverage',count(M.ratios))+row('Scored',count(M.technical))+row('Ranked',count(M.eligible))}</div><p>Published from the ${day(M.asof,true)} close. Unverified identifiers are excluded and NSE takes precedence for dual listings. Projections require 45 recent price observations, traded volume and continuity. The mean includes all scored stocks. The 70+ count includes unranked stocks.</p>`
 }
 function webMethod(){
  modalView(dialogHead('Signal scores')+`<p>Strata combines trend, momentum, trading volume, price structure and available fundamentals. Scores run from zero to 100. Higher values mean closer alignment with the screen.</p>
- <p>Liquidity, volatility, continuity and momentum checks decide which stocks can be ranked. The shortlist takes the highest-ranked qualifying stocks, allowing at most two repeats from the preceding list. Scores are rounded for display. Strata ranks stocks using the full scores. The stability check compares five scoring variations.</p>
+ <p>Liquidity, volatility, continuity and momentum checks decide which stocks can be ranked. The shortlist is a watchlist of five high-ranking stocks, allowing up to two repeats from the preceding list. The price model separately estimates whether they will rise or fall. Scores are rounded for display. Strata ranks stocks using the full scores. The stability check compares five scoring variations.</p>
  <p>The scanner combines historical data, lagged ownership and available financial reports. The share price chart uses exchange closes. The signal score is rated out of 100.</p>
  <p>Scores are not probabilities. Strata places no trades. The model comparison remains on hold.</p>`)
 }

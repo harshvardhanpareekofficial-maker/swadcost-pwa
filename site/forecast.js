@@ -25,9 +25,9 @@ function datedForecast(s){
  return entry&&entry.reference===s.close?entry:null
 }
 function timeStrip(){
- const fresh=report&&!issue&&!isLate();
+ const fresh=report&&!issue&&!report.pendingBSE&&!isLate();
  return `<div class="clockline"><span><i class="dot ${phaseNow()==='Market open'?'green':''}"></i>${phaseNow()}</span><b>${labelDate(istDate())} ${istDate().slice(0,4)} · ${istClock()} IST</b>
- <span class="lastclose">Last close · ${day(M.asof)}</span><div class="refreshers"><button class="scanline" data-page="Session"><i class="dot ${fresh?'green':''}"></i>${report?'Cloud '+(isLate()?'delayed':'scan')+' · '+stampTime(report.updated):'Saved copy'}${I('arrow-up-right',14)}</button>
+ <span class="lastclose">Last close · ${day(M.asof)}</span><div class="refreshers"><button class="scanline" data-page="Session"><i class="dot ${fresh?'green':''}"></i>${report?(issue?'Cached scan':isLate()?'Cloud delayed':'Cloud scan')+' · '+stampTime(report.updated):'Saved copy'}${I('arrow-up-right',14)}</button>
  ${icon('check','refresh-cw','Check for new forecasts','recheck')}</div></div>`
 }
 function forecastHeader(){
@@ -97,7 +97,7 @@ function projectionResults(){
  const outcome=(actual,d)=>actual==null?(d<=M.asof?'Missing':'Pending'):money(actual);
  return `<div class="benchmark"><h2>Price forecasts</h2>
  <p class="proof">${n?'<b>'+fmt(score)+'%</b> · '+hits+' of '+n+' directions correct on the frozen five.':'<b>Awaiting actual prices</b> · No completed forward checks yet.'} Goal above 93% · ${n&&score>93?'Above threshold in this sample only.':'Unmet.'}</p>
- <p>We check whether each of the next two closes went up, down or stayed flat against the original close. Open estimates are measured separately. The latest 20 prior batches are tracked. Missing prices stay ungraded.</p>
+ <p>We check whether each of the next two closes went up, down or stayed flat against the original close. Open estimates are measured separately. Results cover up to 20 previous batches. Missing prices stay ungraded.</p>
  ${byMarket[1]?'<p>Across the full forecast universe, '+count(byMarket[0])+' / '+count(byMarket[1])+' observed close directions were correct ('+fmt(100*byMarket[0]/byMarket[1])+'%).</p>':''}
  ${[...(f?[f]:[]),...h].map((b,index)=>`<details class="proofrow" ${index===(h.length&&f?1:0)?'open':''}><summary>${day(b.dates[0])} &amp; ${day(b.dates[1],true)} · Recorded ${stampTime(b.created)}</summary>
  <div class="scroll"><table><thead><tr><th>Stock</th><th>Open est.</th><th>Actual</th><th>${day(b.dates[0])} est.</th><th>Actual close</th><th>${day(b.dates[1])} est.</th><th>Actual close</th></tr></thead>
