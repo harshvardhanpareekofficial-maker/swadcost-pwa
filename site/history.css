@@ -1,4 +1,14 @@
 /* Prediction history */
+.targetBoard h2 em{color:var(--cu);font:inherit}
+.targetProgress{padding:18px 0;border-bottom:1px solid var(--rule)}
+.targetProgress>div:not(.reachTrack){display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.targetProgress h3{margin:0;font-size:15px}
+.targetProgress b{font:14px Plex,monospace}
+.targetProgress small{font:12px Inter,sans-serif;color:var(--sub)}
+.reachTrack{position:relative;display:flex;background:#333538;margin:16px 0 14px;height:7px;border-radius:3px}
+.reachTrack i{background:var(--mint)}.reachTrack i+i{background:var(--blue)}
+.reachTrack span{position:absolute;left:93%;top:-4px;height:15px;width:2px;background:var(--cu)}
+.targetBoard .scroll th[scope=row]{color:var(--txt);font:13px Inter,sans-serif;text-align:left;text-transform:none}
 .histWrap{max-width:1400px;margin:26px auto 50px}
 .histTop,.histPicker,.histTabs,.histSwitch,.histLine,.histLine span,.histSummary,.histRange{display:flex;align-items:center}
 .histTop,.histSwitch,.histSummary{justify-content:space-between;gap:20px}

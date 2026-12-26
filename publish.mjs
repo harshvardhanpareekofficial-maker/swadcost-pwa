@@ -6,6 +6,7 @@ const files=[
   "chart.js",
   "desk.css",
   "growth.js",
+  "targets.js",
   "history.js",
   "history.css",
   "history.json",

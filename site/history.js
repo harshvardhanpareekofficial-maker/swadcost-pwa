@@ -61,8 +61,8 @@ function historyPage(doc,saved){
  const selector=`<div class="histPicker">${step(index+1,'chevron-left','Earlier forecast')}${I('calendar-days',16)}
  <select id="archiveDate" aria-label="Choose forecast by entry date">${!b?'<option selected disabled>Choose another date</option>':''}${batches.map(d=>`<option value="${d.entry}" ${b===d?'selected':''}>${day(d.entry,true)} · locked ${day(d.created.slice(0,10))}</option>`).join('')}</select>
  ${step(index-1,'chevron-right','Later forecast')}</div>`;
- const explanation=model==='adaptive'&&trial?`<div class="histTrial"><h2>Hybrid model · Paper trial</h2><p>Regression estimates the return and downside of each plan. A contextual bandit learns which ranking to use from completed four-session outcomes. These five are tracked independently of the published growth list.</p><p>Development replay · ${day(trial.first)} – ${day(trial.last,true)} · ${trial.wins} profitable exits and ${trial.targets} full targets out of ${trial.selected} picks. Average ${pc(trial.mean)} after costs. These historical trades are excluded from the forward record.</p></div>`:'';
- const summary=model==='prices'?'':historySummary(batches,doc.asof);
+ const explanation=model==='adaptive'?hybridExplanation(b,doc):'';
+ const summary=model==='prices'?'':historySummary(batches.filter(d=>d.version===b?.version),doc.asof);
  app.innerHTML=`<section class="histWrap ${model==='prices'?'historyPrices':'historyPlans'}">
   <div class="histTop"><div>${backlink()}<h1>Prediction <em>history.</em></h1></div>
   <div class="histDate"><label for="archiveDate">Entry date · ${batches.length} ${batches.length===1?'list':'lists'}</label>${selector}</div></div>
@@ -82,7 +82,7 @@ function historySummary(batches,date){
  const rows=complete.flatMap(b=>b.rows);
  const hits=rows.filter(q=>q.reach==='hit').length,near=rows.filter(q=>q.reach==='near').length;
  const rate=x=>rows.length?fmt(100*x/rows.length,1)+'%':'—';
- return `<div class="histSummary"><div><h2>All completed lists</h2><p>${rows.length?count(rows.length)+' picks across '+complete.length+' lists.':'Waiting for the first completed list.'} The 93% threshold requires 5 of 5 on a single list.</p></div>
+ return `<div class="histSummary"><div><h2>Completed lists for this model</h2><p>${rows.length?count(rows.length)+' picks across '+complete.length+' lists.':'Waiting for the first completed list.'} The 93% goal requires 186 of 200 forward picks.</p></div>
  <div><span>Exact targets</span><b>${rate(hits)}</b></div><div><span>Target or near</span><b>${rate(hits+near)}</b></div></div>`
 }
 async function openArchive(){

@@ -101,7 +101,7 @@ function projectionResults(){
  const byMarket=h.reduce((r,b)=>[r[0]+b.market[0]+b.market[2],r[1]+b.market[1]+b.market[3]],[0,0]);
  const outcome=(actual,d)=>actual==null?(d<=M.asof?'Missing':'Pending'):money(actual);
  return `<div class="benchmark"><h2>Two-session price forecasts</h2><p>These are the original score-based picks. Their shorter model predicts the next two closes independently of the four-session growth list.</p>
- <p class="proof">${n?'<b>'+fmt(score)+'%</b> · '+hits+' of '+n+' directions correct on the frozen five.':'<b>Awaiting actual prices</b> · No completed forward checks yet.'} Goal above 93% · ${n&&score>93?'Above threshold in this sample only.':'Unmet.'}</p>
+ <p class="proof">${n?'<b>'+fmt(score)+'%</b> · '+hits+' of '+n+' directions correct on the frozen five.':'<b>Awaiting actual prices</b> · No completed forward checks yet.'} Direction is tracked separately from target reach.</p>
  <p>We check whether each of the next two closes went up, down or stayed flat against the original close. Open estimates are measured separately. Results cover up to 20 previous batches. Missing prices stay ungraded.</p>
  ${byMarket[1]?'<p>Across the full forecast universe, '+count(byMarket[0])+' / '+count(byMarket[1])+' observed close directions were correct ('+fmt(100*byMarket[0]/byMarket[1])+'%).</p>':''}
  ${[...(f?[f]:[]),...h].map((b,index)=>`<details class="proofrow" ${index===(h.length&&f?1:0)?'open':''}><summary>${day(b.dates[0])} &amp; ${day(b.dates[1],true)} · Recorded ${stampTime(b.created)}</summary>
