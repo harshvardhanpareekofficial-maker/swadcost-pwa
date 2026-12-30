@@ -15,7 +15,7 @@ async function showAddress(scroll=true){
  if(!M)return;
  const token=++detailToken;
  let [dest,key,tool,tab]=location.hash.slice(2).split('/').map(x=>{try{return decodeURIComponent(x)}catch{return ''}});
- page=[...Object.keys(tabs),'Stock','Growth'].includes(dest)?dest:'Dashboard';
+ page=['Dashboard','Forecasts','Growth','Stock','Watchlist','Results','Performance','History','Session','Explorer'].includes(dest)?dest:'Dashboard';
  if(page==='Dashboard'&&!tool){
    const r=M.business?.rows.find(x=>'N:'+x.sym===key)||M.business?.rows[0];
    S=businessStock(r)||M.picks[0];key=S?.key
@@ -28,9 +28,9 @@ async function showAddress(scroll=true){
  }
 
  document.body.classList.remove('locked');modal.innerHTML='';modal.hidden=true;app.hidden=false;
- document.title='Strata · '+(page==='Stock'?S.name:page==='Dashboard'?'Growth watch':page);
+ document.title='Strata · '+(page==='Stock'?S.name:page==='Dashboard'?'Growth watch':page==='Forecasts'?'Today’s analysis':page==='Results'?'Session results':page);
  if(toolsList.includes(tool)&&(tool!=='account'||memberInfo)){
-    nav();app.hidden=true;app.innerHTML='';
+    nav();$('#homeModes').hidden=true;app.hidden=true;app.innerHTML='';
     await route({target:{closest:()=>({dataset:{action:tool}})}},true);
     document.title='Strata · '+(modal.querySelector('h2')?.textContent||tool)
  } else render();

@@ -17,7 +17,7 @@ function growthHeader(){
  return `<div id="deskclock">${timeStrip()}</div><div class="fcHeading"><div><div class="fcKicker">India equities <i></i> Four-session paper test</div>
  <h1>${old?'Tracking':'Paper plans'} <em>${labelDate(g.entry)}</em></h1></div>${relief()}
  ${dailyList()?dailySwitch():''}<div class="coverage growthCoverage"><button data-action="coverage"><b>${count(M.sizes[0]+M.sizes[1])}</b>listings scanned</button><button data-action="coverage"><b>${count(M.unique)}</b>unique stocks</button><button data-action="coverage"><b>${count(g.screened)}</b>plans ranked ${I('arrow-up-right',13)}</button></div></div>
- <div class="verdict"><div><span class="outlookIcon"><i class="bang">!</i></span><b>Paper only</b><span>${n<5?n+' of five meet both growth tests. The rest are watch only. ':''}${reachHeadline()}</span></div><button data-page="Results">Check results ${I('arrow-right',15)}</button></div>`
+ <div class="verdict"><div><span class="outlookIcon"><i class="bang">!</i></span><b>Paper only</b><span>${n<5?n+' of five meet both growth tests. The rest are watch only. ':''}${reachHeadline()}</span></div><button data-page="Performance">Check results ${I('arrow-right',15)}</button></div>`
 }
 function growthRail(s){
  const g=growthBatch(),p=growthPick(s),cost=0.20;
@@ -106,5 +106,5 @@ function growthGuide(){
  <p>The first filter requires a positive estimated net result after 0.20% costs. The second requires the model to favour a gain over a loss. This estimate is uncalibrated. If fewer than five qualify, the remaining names are marked Watch only. Up to two names can return from yesterday’s list.</p>
  <h3>Check what actually happens</h3><p>The simulated entry is the next session’s opening price. Skip an opening outside the stop and target. Exit at the first stop or target or the fourth close. The stop takes precedence if both levels are touched on the same day. Overnight gaps can change the exit price.</p>
  <h3>Why two estimates can differ</h3><p>The blue chart shows a separate, shorter two-session price forecast. The growth list estimates the four-session plan after costs, including its exit rules. The previous momentum shortlist remains in Results for independent evaluation.</p>
- <button class="primary" data-page="Results">Check the evidence ${I('arrow-right',14)}</button>`)
+ <button class="primary" data-page="Performance">Check the evidence ${I('arrow-right',14)}</button>`)
 }

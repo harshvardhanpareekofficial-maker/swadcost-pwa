@@ -3,7 +3,9 @@ const dailyList=()=>M?.daily?.history?.[0];
 const dailyStocks=()=>dailyList()?.rows.map(q=>stocks.find(s=>s.key===q.key)).filter(Boolean)||[];
 const dayPct=(v,n=4)=>v==null?'—':(v>0?'+':'')+fmt(v,n)+'%';
 function dailySwitch(){
- return `<div class="daySwitch" aria-label="Forecast horizon"><button data-page="Forecasts" aria-pressed="${page==='Forecasts'}">Daily five</button><button data-page="Growth" aria-pressed="${page==='Growth'}">4 sessions</button></div>`
+ return page==='Growth'
+   ? '<button class="daySwitch" data-page="Forecasts">'+I('arrow-left',15)+' Daily five</button>'
+   : '<button class="daySwitch" data-page="Growth">4-session plans '+I('arrow-up-right',15)+'</button>'
 }
 function dayStatus(b){
  if(b.entry<=M.daily.asof)return 'Completed';
@@ -41,7 +43,7 @@ function dailyFocus(q,b){
  <div class="dayFocusName"><b>${esc(q.sym)}</b><span>${day(b.entry,true)}</span></div>
  <div class="dayValue"><span>Est. open to close</span><strong class="${tone(q.estimate)}">${dayPct(q.estimate)}</strong><small>After costs <b class="${tone(q.net)}">${dayPct(q.net)}</b></small></div>
  <div class="dayFacts">${row(day(b.source)+' reference',money(q.reference))+row('5-session return',pc(q.week))+row('20-session return',pc(q.month))+row('Volume vs median',fmt(q.volume)+'×')+row('Avg. daily range',fmt(q.range)+'%')}</div>
- <div class="dayAction"><p>${cash?'Actual open-to-close move '+pc(q.gross)+' · '+pc(q.actual)+' after costs.':q.net<=0?'Watch only. The estimate does not cover the 0.20% assumed trading cost.':'Paper estimate only. A positive forecast can still lose money.'}</p>
+ <div class="dayAction"><p>${cash?'Actual open-to-close move '+pc(q.gross)+' · '+pc(q.actual)+' after costs.':'Paper estimate · Net includes an assumed '+fmt(M.daily.cost)+'% cost.'}</p>
  <button data-stock="${esc(q.key)}">Open stock page ${I('arrow-up-right',15)}</button></div></aside>`
 }
 function dailyArchive(b){
@@ -64,18 +66,15 @@ function dailyResearch(){
  <details><summary>Historical test · ${v.days} sessions</summary><p>${day(v.first,true)} to ${day(v.last,true)}. This ${dailyList().lag===2?'early':'one-session'} model averaged ${dayPct(v.mean,4)} after costs. The eligible pool averaged ${dayPct(v.average,4)}. It picked the NSE intraday leader ${v.best} times and the best eligible stock ${v.eligibleBest} times. ${v.wins} of ${v.graded} picks made money. These dates were used for model development.</p></details></div></section>`
 }
 function dailyPage(){
- const b=dailyList(),q=b.rows.find(q=>q.key===S.key)||b.rows[0],n=b.rows.filter(x=>x.net>0).length;
- const info=b.entry<=M.daily.asof?'Completed list. See History for the closing returns.':b.entry<istDate()?'Waiting for the NSE closing file. This list is past its forecast date.':b.lag===2?'Early list using '+day(b.source)+' data. The next closing file will update the ranking.':'Based on '+day(b.source)+' data. Ranked before the open.';
- const stat=n? n+' of 5 clear the 0.20% cost assumption.':'None of the five clears the 0.20% cost assumption.';
+ const b=dailyList(),q=b.rows.find(q=>q.key===S.key)||b.rows[0];
  const test=b.lag===2?M.daily.study.early:M.daily.study.next;
  app.innerHTML=`<div class="dayHome"><div id="deskclock">${timeStrip()}</div>
  <div class="dayHero"><div><div class="fcKicker">NSE equities <i></i> ${dayStatus(b)}</div><h1>Daily five <em>${labelDate(b.entry)}</em></h1></div>${relief()}${dailySwitch()}</div>
- <div class="dayStrip"><span><i class="bang">!</i> <b>${n?'Paper forecast':'Watch only'}</b> ${stat}</span><span>${info}${b.source>M.asof?' Charts use '+day(M.asof)+' closes until both exchange files arrive.':''}</span></div>
  <div class="dayGrid"><section class="dayRoster"><div class="daySubhead"><h2>Top 5 · Open to close</h2><span>${count(b.eligible)} ranked</span></div>
  <div class="dayColumns"><span>Stock</span><span>Price (₹)</span><span>Est. move</span></div>${dayRows(b)}
  <button data-page="History" class="dayPast">Forecasts by date ${I('arrow-right',15)}</button></section>
  <section id="chart" class="panel chart">${editionChart()}</section>${dailyFocus(q,b)}</div>
- <div class="dayByline"><span>Open to close · Paper forecast saved ${stampTime(b.created)}</span><button data-page="Results">${test.days}-session replay · ${dayPct(test.mean,4)} net per pick ${I('arrow-up-right',14)}</button></div>
+ <div class="dayByline"><span>Based on ${day(b.source)} · Paper forecast saved ${stampTime(b.created)}</span><button data-page="Performance">${test.days}-session replay · ${dayPct(test.mean,4)} net per pick ${I('arrow-up-right',14)}</button></div>
  ${dailyResearch()}
  <footer><span>Strata · Indian equity research</span><button data-page="Explorer">Explore all stocks ${I('arrow-right',15)}</button></footer></div>`;
  attachGraph(S)

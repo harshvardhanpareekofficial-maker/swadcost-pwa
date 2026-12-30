@@ -1,18 +1,11 @@
 /* The same three-column order is used in every forecast row. */
 #chart{scroll-margin-top:98px}
 .dayHome{--line:#343332;--number:Plex,monospace;--soft:#aaa9a7}
-.dayHero,.dayStrip,.dayByline,.daySubhead,.dayFocusName,.dayValue,.signalKey,.dayPast,.dayFocus .pair{display:flex;align-items:center;justify-content:space-between}
+.dayHero,.dayByline,.daySubhead,.dayFocusName,.dayValue,.signalKey,.dayPast,.dayFocus .pair{display:flex;align-items:center;justify-content:space-between}
 .dayHero{position:relative;isolation:isolate;min-height:124px;gap:24px}
 .dayHero .relief{flex:1;position:static;width:32%;height:68px;overflow:hidden;color:var(--cu);opacity:.32}
 .dayHero h1{font:485 clamp(44px,4.2vw,70px)/1.08 News,serif;letter-spacing:-.053em;margin-top:9px}
 .dayHero h1 em{font-weight:425;color:var(--cu);margin-left:5px}
-.daySwitch{display:flex;padding:4px;gap:3px;border:1px solid #383636;border-radius:10px;background:#141516;align-items:stretch;flex-shrink:0}
-.daySwitch button{display:flex;justify-content:center;min-height:34px;white-space:nowrap;font-size:13px;padding:0 16px;border-radius:7px;color:#bfbdba}
-.daySwitch button[aria-pressed=true]{background:#3a281e;color:#ffb07c;box-shadow:inset 0 0 0 1px #7b4930}
-.dayStrip{gap:14px;padding:11px 15px;margin:0 0 16px;border-radius:9px;background:linear-gradient(103deg,#2a211b,#181716 82%);border:1px solid #49372d;font-size:13px;color:#c9c3bc}
-.dayStrip span:first-child{display:flex;align-items:center;gap:10px}
-.dayStrip span:last-child{text-align:right;font-size:12px}
-.dayStrip b{font-weight:580;color:#ffd3b5;white-space:nowrap}
 .dayGrid{display:grid;grid-template-columns:minmax(335px,1.05fr) minmax(418px,1.96fr) minmax(258px,.87fr);gap:14px;align-items:stretch}
 .dayGrid>*,.dayResearch>*{min-width:0}
 .dayGrid .chart:not(.full){padding:16px;display:flex;flex-direction:column;height:auto;min-height:480px;margin:0;max-height:none;overflow:visible;background:#151617}
@@ -81,8 +74,8 @@
  .growthCoverage{display:none}
 }
 @media(max-width:840px){
- .dayHero .relief{display:none}.dayHero{min-height:110px}.dayStrip{align-items:flex-start;flex-direction:column;gap:6px}
- .dayStrip span:last-child{text-align:left;margin-left:28px}.dayGrid{grid-template-columns:1fr}
+ .dayHero .relief{display:none}.dayHero{min-height:110px}
+ .dayGrid{grid-template-columns:1fr}
  .dayGrid .chart:not(.full){min-height:390px}
  .dayFocus{display:flex;gap:0;align-items:stretch}.dayFocusName{align-self:stretch}
  .dayValue{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:12px 0;border-bottom:1px solid #333}
@@ -93,10 +86,6 @@
 }
 @media(max-width:745px){
  .dayHome{padding-bottom:12px}.dayHero{display:block;padding:18px 0 12px}.dayHero h1{font-size:clamp(34px,9.3vw,50px);margin:9px 0 12px}
- .daySwitch{width:100%;gap:4px;padding:3px}.daySwitch button{flex:1;min-height:36px}
- .dayStrip{display:block;font-size:12px;line-height:1.5;padding:10px 12px;margin-bottom:12px}
- .dayStrip span:first-child{display:block}.dayStrip b{margin-right:3px}.dayStrip .bang{display:none}
- .dayStrip span:last-child{text-align:left;display:block;margin:4px 0 0;font-size:11px;color:#b7aea7}
  .dayRoster{padding:16px 6px 9px}.dayRow,.dayColumns{grid-template-columns:20px minmax(0,1fr) minmax(75px,auto) 83px;gap:6px;padding:0 9px}
  .dayColumns{margin:14px 0 7px}.dayRoster .daySubhead h2{font-size:15px}
  .dayRoster .dayRow{min-height:60px}.dayPrice{font-size:13px}.dayMove{font-size:15px}
@@ -119,7 +108,7 @@
  .edition .researchExtras>*{grid-column:1!important;grid-row:auto!important;min-width:0;width:100%;margin:0}
  .edition .researchExtras .smallpanel{padding:15px;border:1px solid var(--rule);border-radius:10px}.edition .researchExtras .tech{order:2}
  .edition .researchExtras .score{order:1}.edition .researchExtras .smallpanel:not(.tech){order:3}
- .fcHeading:has(.daySwitch){display:block}.fcHeading .daySwitch{margin-top:12px}
+ .fcHeading:has(.daySwitch){display:block}
  .edition .grid .choices{display:grid;grid-template-columns:1fr;overflow:visible;gap:0}
  .edition .grid .choices .pick{width:100%;min-width:0;min-height:58px;padding:6px 9px}
  .edition .grid .choices .pick .price{display:grid;grid-template-columns:1.12fr 1fr 1fr;align-items:center;gap:6px;flex:1}

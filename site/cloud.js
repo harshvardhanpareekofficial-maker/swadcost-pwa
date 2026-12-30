@@ -117,7 +117,7 @@ function health(){
  if(!status||!M)return;
  const state=forecastState();
  let old=state==='Awaiting close data';
- if((page==='Dashboard'||page==='Forecasts'||page==='History')&&!issue){status.innerHTML=isLate()?'<div class="warning">Cloud check delayed · Last successful scan '+stampTime(report.updated)+'.</div>':'';return}
+ if((page==='Dashboard'||page==='Forecasts'||page==='History'||page==='Results')&&!issue){status.innerHTML=isLate()?'<div class="warning">Cloud check delayed · Last successful scan '+stampTime(report.updated)+'.</div>':'';return}
  if(!issue&&report?.pendingBSE){
    status.innerHTML='<div class="warning">NSE data received for '+day(report.pendingBSE)+'. Waiting for the BSE file. The latest complete prices are from '+day(M.asof,true)+'.</div>';return
  }
@@ -141,6 +141,7 @@ async function pollMarket(){
    if(changed||publication!==M){
      if(modal.hidden&&!$('#chart.full')){await start(false);notice('Updated forecast data · '+day(M.asof,true))}
    }else if(page==='History')openArchive();
+   else if(page==='Results'){sessionResults();icons()}
    else if(page==='Session')sessionPage();
    else if($('.feedlink')){$('.feedlink').outerHTML=pulseLink();icons()}
  }catch{issue='Unable to check for updates. Showing the last completed scan.'}

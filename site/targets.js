@@ -41,5 +41,5 @@ function hybridExplanation(b,doc){
  return `<div class="histTrial"><h2>${original?'Original hybrid · Archived model':'Revised hybrid · Paper trial'}</h2>
  <p>${original?'This list was locked before the target-based update. It remains separate from the revised model.':'Each trading day, regression estimates target reach. The ranking strategy learns from completed lists. Full targets and near misses earn one point each.'}</p>
  ${q?`<p>Development replay · ${q.targets} exact + ${q.near} near only = ${q.targets+q.near} of ${q.selected} (${fmt(100*(q.targets+q.near)/q.selected,1)}%). Separately, ${q.wins} profitable exits out of ${q.closed} closed plans. Average ${pc(q.mean)} after costs.</p>`:''}
- <button class="textbtn" data-page="Results">Check the 93% goal ${I('arrow-right',14)}</button></div>`
+ <button class="textbtn" data-page="Performance">Check the 93% goal ${I('arrow-right',14)}</button></div>`
 }

@@ -14,7 +14,6 @@ const title=(name,aux='')=>`<div class="paneltitle"><h2>${name}</h2>${aux}</div>
 const stamp=r=>`<span class="chg ${tone(r.change)}">${I(r.change>=0?'trending-up':'trending-down',14)}${pc(r.change)}</span>`;
 const icons=()=>lucide.createIcons({attrs:{'stroke-width':1.8}});
 let M,S,stocks=[],page='Dashboard',section='Overview',sub='Forward test',cohort=0,watch=new Set(JSON.parse(localStorage.strataWatch||'[]')),toastTimer,scanTimer,detailToken=0;
-const tabs={Dashboard:'trending-up',Forecasts:'chart-spline',History:'calendar-days',Session:'activity',Explorer:'scan-search',Watchlist:'star',Results:'chart-no-axes-combined'};
 let filter={q:'',type:'All stocks',sort:'rank',asc:true,p:0};
 const motion=localStorage.getItem('strataMotion')??(matchMedia('(prefers-reduced-motion: reduce)').matches?'off':'on');
 document.body.classList.toggle('still',motion==='off');
@@ -31,7 +30,18 @@ function badge(r){
  return `<span class="logo" style="background:${color}">${txt}</span>`
 }
 function nav(){
- $('#nav').innerHTML=Object.entries(tabs).map(([t,i])=>`<button data-page="${t}" class="${page===t||page==='Growth'&&t==='Forecasts'?'selected':''}">${I(i,17)}<span>${t==="Dashboard"?"Growth":t}</span></button>`).join('')
+ const home=['Dashboard','Forecasts','Growth'].includes(page);
+ const current=home?'Dashboard':page==='Performance'?'Results':page;
+ for(const el of $$('#nav button')){
+   const active=el.dataset.page===current;
+   el.classList.toggle('selected',active);
+   if(active)el.setAttribute('aria-current','page');
+   else el.removeAttribute('aria-current')
+ }
+ $('#homeModes').hidden=!home||!modal.hidden;
+ for(const el of $$('#homeModes button')){
+   el.setAttribute('aria-pressed',String(el.dataset.page===(page==='Growth'?'Forecasts':page)))
+ }
 }
 function modalView(content,cls=''){
  app.hidden=true;modal.hidden=false;modal.className='toolpage '+cls;modal.innerHTML=backlink()+content;icons()
@@ -55,7 +65,8 @@ function render(){
  else if(page==='Forecasts'&&dailyList())dailyPage();
  else if(['Forecasts','Stock','Growth'].includes(page))editionPage(page==='Stock');
  else if(page==='History')openArchive();
- else if(page==='Results')editionResults();
+ else if(page==='Results')sessionResults();
+ else if(page==='Performance')editionResults();
  else if(page==='Session')sessionPage();
  else explorer();
  icons();watchPrices();updateGrowthTape()
@@ -135,7 +146,7 @@ function restore(){document.body.classList.remove('locked');$('#chart')?.classLi
 async function route(e,internal=false){
  const b=e.target.closest('button, [data-stock]');if(!b)return;
  const {page:next,action:a,val,stock}=b.dataset;
- if(next){if(!M)return;filter.p=0;filter.type='All stocks';filter.q='';return next==='History'?visit(next,''):visit(next)}
+ if(next){if(!M)return;filter.p=0;filter.type='All stocks';filter.q='';return ['Stock','Growth','Forecasts'].includes(next)?visit(next):visit(next,'')}
  if(stock)return visit('Stock',stock);
  if(a==='company')return selectCompany(val);
  if(a==='horizon'||a==='boxPlot'||a==='candles')return businessControl(a,val);

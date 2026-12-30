@@ -48,7 +48,7 @@ function forecastHeader(){
    ${relief()}
    <div class="coverage"><button data-action="coverage"><b>${count(M.sizes[0]+M.sizes[1])}</b>listings scanned</button><button data-action="coverage"><b>${count(M.unique)}</b>unique stocks</button><button data-action="allForecasts"><b>${count(tickerCount)}</b>forecasts ${I('arrow-up-right',13)}</button></div>
  </div>
- <div class="verdict"><div><span class="outlookIcon">${I('scan-line',19)}</span><b>${verdict}</b><span>${summary}</span></div><button data-page="Results">${validation?'Check accuracy':'Model results'} ${I('arrow-right',15)}</button></div>`
+ <div class="verdict"><div><span class="outlookIcon">${I('scan-line',19)}</span><b>${verdict}</b><span>${summary}</span></div><button data-page="Performance">${validation?'Check accuracy':'Model results'} ${I('arrow-right',15)}</button></div>`
 }
 function forecastRail(s){
  if(growthPick(s))return growthRail(s);
@@ -81,7 +81,7 @@ function forecastGuide(){
  <p>The chart shows how the trend changes across 10, 20 or 45 sessions. Its slope is the average fitted rupee change per session divided by the latest close. The dotted projection shows estimated closes. The shaded area scales past errors to the stock’s volatility. Its width uses the 80th percentile of absolute errors on historical top-five picks. It can miss the actual price, especially for less actively traded stocks.</p>
  <h3>When is there clear upside?</h3><p>The low end of the second close range has to beat the high end of the opening range after 0.20% assumed costs. This is an experimental filter. A high signal score only describes how closely a stock matches the shortlist rules.</p>
  <h3>Can it beat a simple guess?</h3><p>Results compares Strata with carrying forward the last close. Forecasts are recorded before the open. They remain fixed even when the market price moves.</p>
- <button class="primary" data-page="Results">See model results ${I('arrow-right',15)}</button>`)
+ <button class="primary" data-page="Performance">See model results ${I('arrow-right',15)}</button>`)
 }
 function forecastLevels(){
  if(growthPick(S))return '';

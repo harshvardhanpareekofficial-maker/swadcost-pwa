@@ -143,14 +143,14 @@ function businessPage(){
  if(observer)observer.disconnect();
  if(bizObserver)bizObserver.disconnect();
  if(!d?.rows.length){
-   app.innerHTML=`<div class="dayHero"><h1>Growth watch</h1></div><p>${d?'No company cleared both the growth and trend tests on '+day(d.date,true)+'.':'No verified growth list available.'}</p><button class="primary" data-page="Forecasts">Open short-term forecasts</button>`;return
+   app.innerHTML=`<div class="dayHero"><h1>Growth watch</h1></div><p>${d?'No company cleared both the growth and trend tests on '+day(d.date,true)+'.':'No verified growth list available.'}</p><button class="primary" data-page="Forecasts">Open today’s analysis</button>`;return
  }
  const r=companyData(),groups={};
  for(const c of d.rows)groups[c.industry]=(groups[c.industry]||0)+1;
  const cluster=Object.entries(groups).find(([k,n])=>n>=3);
  app.innerHTML=`<div class="dayHome bizHome">
  <div class="bizTop"><span><i class="dot green"></i> NSE · ${day(d.date,true)} close</span>${pulseLink()} ${icon('check','refresh-cw','Check for updates')}</div>
- <div class="dayHero"><div><div class="fcKicker">₹500–5,000 crore <i></i> Market cap</div><h1>Growth <em>watch</em></h1></div>${relief()}<button class="bizLink" data-page="Forecasts">Short-term forecasts ${I('arrow-up-right',16)}</button></div>
+ <div class="dayHero"><div><div class="fcKicker">₹500–5,000 crore <i></i> Market cap</div><h1>Growth <em>watch</em></h1></div>${relief()}</div>
  <div class="bizBand"><span><b>${count(d.band)}</b> in range</span><span><b>${count(d.profiles)}</b> profiled</span><span><b>${d.qualified}</b> passed financials</span><span><b>${d.trending}</b> also rising</span><a href="#growth-method" id="readFilters">How we screen ${I('arrow-down',14)}</a></div>
  <div class="bizGrid">${businessRoster(d)}${businessGraph(r)}${businessQuality(r)}</div>
  <div class="bizCaption">${cluster?'<span>Concentration · '+cluster[1]+' of '+d.rows.length+' in '+esc(cluster[0])+'.</span>':''}<span>Research watchlist · No guarantee of future returns</span></div>

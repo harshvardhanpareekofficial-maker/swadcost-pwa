@@ -12,6 +12,8 @@ const files=[
   "daily.js",
   "business.js",
   "business.css",
+  "rail.css",
+  "session-results.js",
   "day-bars.json",
   "history.css",
   "history.json",

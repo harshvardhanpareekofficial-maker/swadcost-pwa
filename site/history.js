@@ -67,7 +67,7 @@ function historyPage(doc,saved){
  app.innerHTML=`<section class="histWrap ${model==='prices'?'historyPrices':'historyPlans'}">
   <div class="histTop"><div>${backlink()}<h1>Prediction <em>history.</em></h1></div>
   <div class="histDate"><label for="archiveDate">Entry date · ${batches.length} ${batches.length===1?'list':'lists'}</label>${selector}</div></div>
-  <div class="histSwitch">${controls}<button class="textbtn" data-page="Results">Model results ${I('arrow-up-right',15)}</button></div>
+  <div class="histSwitch">${controls}<button class="textbtn" data-page="Performance">Model results ${I('arrow-up-right',15)}</button></div>
   ${saved?'<p class="copper">Saved archive · '+stampTime(doc.updated)+'. Later results may be unavailable.</p>':''}
   ${b?`<div class="histLine"><span>${I('calendar-days',15)} Prices through <b>${day(b.date,true)}</b></span><span>${I('clock',15)} Locked <b>${stampTime(b.created)}</b></span><span>Entry <b>${day(b.entry,true)}</b> ${I('arrow-right',14)} Exit by <b>${day(b.exit,true)}</b></span></div>${model==='daily'?dailyArchive(b):model==='prices'?priceArchive(b):historyPlan(b)}`:'<p>No saved predictions for this date and model. Choose a recorded entry date.</p>'}
   ${summary}${explanation}
