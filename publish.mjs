@@ -14,6 +14,7 @@ const files=[
   "business.css",
   "rail.css",
   "session-results.js",
+  "study.js",
   "day-bars.json",
   "history.css",
   "history.json",

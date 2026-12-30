@@ -52,7 +52,14 @@ function historyPage(doc,saved){
  const model=Object.hasOwn(historyModels,mode)?mode:(dailyList()?'daily':'growth');
  const prices=doc.prices||[currentBatch(),...(M.forecast?.history||[])].filter(Boolean).map(b=>({...b,date:b.signal,entry:b.dates[0],exit:b.dates[1]}));
  const daily=(M.daily?.history||[]).map(d=>({...d,date:d.source,exit:d.entry,id:d.entry+(d.lag===2?'~early':'')}));
- const data={...doc,prices,daily}, batches=data[model],index=chosen?batches.findIndex(b=>(b.id||b.entry)===chosen):0;
+ const growth=doc.growth.map(b=>{
+   if(b.entry!==M.lastSession?.date||doc.asof>=b.entry)return b;
+   return {...b,rows:b.rows.map(r=>{
+     const q=M.lastSession.rows.find(x=>x.key===r.key&&x.sym===r.sym&&x.opening!=null&&x.on===b.entry);
+     return q&&r.state==='Pending'?{...r,...q,preview:null}:r
+   })}
+ });
+ const data={...doc,prices,daily,growth}, batches=data[model],index=chosen?batches.findIndex(b=>(b.id||b.entry)===chosen):0;
  const b=batches[index],trial=doc.trial;
  const controls=`<div class="histTabs">${Object.entries(historyModels).map(([id,label])=>{
    const to=data[id].find(x=>x.entry===b?.entry)||data[id][0];
@@ -69,7 +76,7 @@ function historyPage(doc,saved){
   <div class="histDate"><label for="archiveDate">Entry date · ${batches.length} ${batches.length===1?'list':'lists'}</label>${selector}</div></div>
   <div class="histSwitch">${controls}<button class="textbtn" data-page="Performance">Model results ${I('arrow-up-right',15)}</button></div>
   ${saved?'<p class="copper">Saved archive · '+stampTime(doc.updated)+'. Later results may be unavailable.</p>':''}
-  ${b?`<div class="histLine"><span>${I('calendar-days',15)} Prices through <b>${day(b.date,true)}</b></span><span>${I('clock',15)} Locked <b>${stampTime(b.created)}</b></span><span>Entry <b>${day(b.entry,true)}</b> ${I('arrow-right',14)} Exit by <b>${day(b.exit,true)}</b></span></div>${model==='daily'?dailyArchive(b):model==='prices'?priceArchive(b):historyPlan(b)}`:'<p>No saved predictions for this date and model. Choose a recorded entry date.</p>'}
+  ${b?`<div class="histLine"><span>${I('calendar-days',15)} Forecast based on <b>${day(b.date,true)}</b></span><span>${I('clock',15)} Locked <b>${stampTime(b.created)}</b></span><span>Entry <b>${day(b.entry,true)}</b> ${I('arrow-right',14)} Exit by <b>${day(b.exit,true)}</b></span></div>${model==='daily'?dailyArchive(b):model==='prices'?priceArchive(b):historyPlan(b)}`:'<p>No saved predictions for this date and model. Choose a recorded entry date.</p>'}
   ${summary}${explanation}
   <p class="histUpdated">Paper research · Last archive update ${stampTime(model==='daily'?report?.updated||doc.updated:doc.updated)} · Select a symbol for its current chart.</p>
  </section>`;

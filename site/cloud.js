@@ -8,8 +8,21 @@ async function readData(url,timeout=12000){
 function prepare(d){
  if(!Array.isArray(d.stocks)||!d.stocks.length||!d.dates?.length||!d.comparison?.ready)throw Error('Edition incomplete.');
  if(d.business)checkBusiness(d.business);
+ for(const [key,rows] of Object.entries(d.priceUpdates||{})){
+   let prior=d.asof;
+   for(const [date,o,h,l,c,v] of rows){
+     if(!key.startsWith('N:')||date<=prior||date>[d.asof,d.daily?.asof,d.business?.date].filter(Boolean).sort().at(-1)||
+        ![o,h,l,c,v].every(Number.isFinite)||!(v>0&&l>0&&l<=Math.min(o,c)&&Math.max(o,c)<=h))
+       throw Error('Unverified NSE candle.');
+     prior=date
+   }
+ }
  if(d.daily){
   for(const b of d.daily.history){
+   for(const q of b.rows){
+     const candle=d.priceUpdates?.[q.key]?.find(v=>v[0]===b.source);
+     if(candle&&candle[4]!==q.reference)throw Error('NSE close differs from locked reference.')
+   }
    if(b.rows.length!==5||new Set(b.rows.map(x=>x.key)).size!==5||!(b.source<b.entry&&Date.parse(b.created)<Date.parse(b.entry+'T09:00:00+05:30'))||
       b.rows.some((r,i)=>!(r.reference>0)||!Number.isFinite(r.estimate)||Math.abs(r.estimate-r.net-d.daily.cost)>.00011||i&&r.estimate>b.rows[i-1].estimate))throw Error('Daily ranking could not be verified.');
   }
@@ -117,8 +130,8 @@ function health(){
  if(!status||!M)return;
  const state=forecastState();
  let old=state==='Awaiting close data';
- if((page==='Dashboard'||page==='Forecasts'||page==='History'||page==='Results')&&!issue){status.innerHTML=isLate()?'<div class="warning">Cloud check delayed · Last successful scan '+stampTime(report.updated)+'.</div>':'';return}
- if(!issue&&report?.pendingBSE){
+ if((page==='Dashboard'||page==='Forecasts'||page==='History'||page==='Results'||page==='Performance'||page==='Watchlist'||page==='Explorer'||page==='Stock')&&!issue){status.innerHTML=isLate()?'<div class="warning">Cloud check delayed · Last successful scan '+stampTime(report.updated)+'.</div>':'';return}
+ if(!issue&&report?.pendingBSE&&page==='Session'){
    status.innerHTML='<div class="warning">NSE data received for '+day(report.pendingBSE)+'. Waiting for the BSE file. The latest complete prices are from '+day(M.asof,true)+'.</div>';return
  }
  if(!issue&&M.growth&&!growthBatch()){

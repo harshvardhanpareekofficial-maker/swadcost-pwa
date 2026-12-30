@@ -32,7 +32,7 @@ function attachGraph(r){
 function graph(el,r){
  const W=Math.floor(el.clientWidth),H=Math.floor(el.clientHeight);if(W<170||H<110)return;
  let st=chartState,history=priceBars(r),bars=history.slice(-spans[st.period]),n=bars.length,cs=bars.map(b=>b[4]),last=cs[n-1],start=cs[0],positive=last>=start,col=positive?green:red,line=st.type==='line';
- const f=page==='Forecasts'&&dailyList()?null:datedForecast(r), live=!!latestQuote(r), pred=f&&(!live||latestQuote(r).day===currentBatch()?.dates[0])?f:null;
+ const f=extraCloses(r).length||page==='Forecasts'&&dailyList()?null:datedForecast(r), live=!!latestQuote(r), pred=f&&(!live||latestQuote(r).day===currentBatch()?.dates[0])?f:null;
  const horizon=pred?Math.min(122,Math.floor((W-70)*.275)):0;
  const tagWidth=Math.max(60,13+money(last).length*6.9),width=W-tagWidth-4,left=8,edge=width-10-horizon,top=13,bottom=Math.floor(H*.745),vbottom=H-24;
  const x=i=>n<2?(edge+left)/2:left+i*(edge-left)/(n-1)
@@ -174,7 +174,7 @@ function graph(el,r){
 }
 
 function trendBand(r,m){
- const a=r.bars?.slice(-m);
+ const a=priceBars(r).slice(-m);
  if(!a||a.length<m)return null;
  const t0=(m-1)/2;
  const mean=a.reduce((s,b)=>s+b[4],0)/m;
@@ -190,7 +190,7 @@ function trendBand(r,m){
 function trendReadout(r){
  const band=trendBand(r,chartState.window);
  if(!band)return '';
- const pace=100*band.slope/r.close;
+ const pace=100*band.slope/currentPrice(r);
  return `<div class="trendRead"><div class="bandSwitch" aria-label="Trend length">${[10,20,45].map(n=>act("channel",n+"D",chartState.window===n&&chartState.trend?"selected":"",'data-val="'+n+'" aria-pressed="'+(chartState.window===n&&chartState.trend)+'"')).join('')}</div>
  <span>Slope <b class="${tone(pace)}">${pc(pace)}/day</b></span><span>Support <b>${money(band.lower)}</b></span><span>Resistance <b>${money(band.upper)}</b></span></div>`
 }

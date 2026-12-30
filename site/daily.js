@@ -2,11 +2,7 @@
 const dailyList=()=>M?.daily?.history?.[0];
 const dailyStocks=()=>dailyList()?.rows.map(q=>stocks.find(s=>s.key===q.key)).filter(Boolean)||[];
 const dayPct=(v,n=4)=>v==null?'—':(v>0?'+':'')+fmt(v,n)+'%';
-function dailySwitch(){
- return page==='Growth'
-   ? '<button class="daySwitch" data-page="Forecasts">'+I('arrow-left',15)+' Daily five</button>'
-   : '<button class="daySwitch" data-page="Growth">4-session plans '+I('arrow-up-right',15)+'</button>'
-}
+
 function dayStatus(b){
  if(b.entry<=M.daily.asof)return 'Completed';
  if(b.entry<istDate()||b.entry===istDate()&&istClock()>='15:30')return 'Awaiting close';
@@ -17,7 +13,7 @@ function dayPrice(q){
  const s=stocks.find(t=>t.key===q.key),t=s&&latestQuote(s);
  if(t)return {value:t.price,label:india(t.time).slice(11,16)+' IST'+(Date.now()-t.time>60000?' · delayed':'')};
  if(!s)return {value:q.reference,label:day(dailyList().source)+' close'};
- return {value:s.close,label:day(M.asof)+' close'}
+ return {value:settledPrice(s),label:day(priceDate(s))+' close'}
 }
 function dayRows(b){
  return b.rows.map((q,i)=>{
@@ -69,7 +65,7 @@ function dailyPage(){
  const b=dailyList(),q=b.rows.find(q=>q.key===S.key)||b.rows[0];
  const test=b.lag===2?M.daily.study.early:M.daily.study.next;
  app.innerHTML=`<div class="dayHome"><div id="deskclock">${timeStrip()}</div>
- <div class="dayHero"><div><div class="fcKicker">NSE equities <i></i> ${dayStatus(b)}</div><h1>Daily five <em>${labelDate(b.entry)}</em></h1></div>${relief()}${dailySwitch()}</div>
+ <div class="dayHero"><div><div class="fcKicker">NSE equities <i></i> ${dayStatus(b)}</div><h1>Daily five <em>${labelDate(b.entry)}</em></h1></div>${relief()}</div>
  <div class="dayGrid"><section class="dayRoster"><div class="daySubhead"><h2>Top 5 · Open to close</h2><span>${count(b.eligible)} ranked</span></div>
  <div class="dayColumns"><span>Stock</span><span>Price (₹)</span><span>Est. move</span></div>${dayRows(b)}
  <button data-page="History" class="dayPast">Forecasts by date ${I('arrow-right',15)}</button></section>

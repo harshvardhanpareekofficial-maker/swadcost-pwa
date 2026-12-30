@@ -154,7 +154,7 @@ function businessPage(){
  <div class="bizBand"><span><b>${count(d.band)}</b> in range</span><span><b>${count(d.profiles)}</b> profiled</span><span><b>${d.qualified}</b> passed financials</span><span><b>${d.trending}</b> also rising</span><a href="#growth-method" id="readFilters">How we screen ${I('arrow-down',14)}</a></div>
  <div class="bizGrid">${businessRoster(d)}${businessGraph(r)}${businessQuality(r)}</div>
  <div class="bizCaption">${cluster?'<span>Concentration · '+cluster[1]+' of '+d.rows.length+' in '+esc(cluster[0])+'.</span>':''}<span>Research watchlist · No guarantee of future returns</span></div>
- ${businessRead(r)}
+ ${businessRead(r)}${studyRanks(r)}
  <section class="bizCard bizRecord">${trackRows(bizUI.archive)}</section>
  <section class="bizCard bizMethod" id="growth-method"><div class="bizTitle"><h2>How we screen</h2>${href('https://www.nseindia.com/all-reports','NSE files')}</div>
  <p>Of ${count(d.band)} listings in the ₹500–5,000 crore range, ${d.profiles} had current company profiles and ${d.statements} had at least three annual statements and quarterly data. Coverage expands as new statements arrive. Financial firms and incomplete records are excluded. Each NSE close creates a dated screen.</p>

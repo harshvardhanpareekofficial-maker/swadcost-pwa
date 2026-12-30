@@ -15,6 +15,10 @@ async function showAddress(scroll=true){
  if(!M)return;
  const token=++detailToken;
  let [dest,key,tool,tab]=location.hash.slice(2).split('/').map(x=>{try{return decodeURIComponent(x)}catch{return ''}});
+ if(dest==='Growth'){
+   history.replaceState(history.state,'','#/History//growth');
+   dest='History';key='';tool=''
+ }
  page=['Dashboard','Forecasts','Growth','Stock','Watchlist','Results','Performance','History','Session','Explorer'].includes(dest)?dest:'Dashboard';
  if(page==='Dashboard'&&!tool){
    const r=M.business?.rows.find(x=>'N:'+x.sym===key)||M.business?.rows[0];

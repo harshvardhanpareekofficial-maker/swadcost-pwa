@@ -2,26 +2,35 @@
 const quotes=new Map(), chartSheets=new Map();
 const india=ms=>new Date(ms+19800000).toISOString();
 const priceSymbol=r=>r.sym+(r.ex==='NSE'?'.NS':'.BO');
+function extraCloses(s){
+ return s.researchView?[]:M?.priceUpdates?.[s.key]||[]
+}
+function priceDate(s){
+ return s.researchView?s.bars.at(-1)[0]:extraCloses(s).at(-1)?.[0]??M.asof
+}
+function settledPrice(s){return extraCloses(s).at(-1)?.[4]??s.close}
 function latestQuote(s){
  const t=quotes.get(s.key);
- return t&&t.day>M.asof&&t.symbol===priceSymbol(s)&&t.day===india(Date.now()).slice(0,10)?t:null
+ return t&&t.day>priceDate(s)&&t.symbol===priceSymbol(s)&&t.day===india(Date.now()).slice(0,10)?t:null
 }
-function currentPrice(s){return latestQuote(s)?.price??s.close}
+function currentPrice(s){return latestQuote(s)?.price??settledPrice(s)}
 function priceChange(s){
  const t=latestQuote(s);
  if(t)return t.pct;
+ const extra=extraCloses(s);
+ if(extra.length)return 100*(settledPrice(s)/(extra.at(-2)?.[4]??s.close)-1);
  return s.previousClose>0&&s.close>0?(s.close/s.previousClose-1)*100:null
 }
 function priceTime(s){
  const t=latestQuote(s);
- if(!t)return s.ex+' close · '+day(M.asof,true);
+ if(!t)return s.ex+' close · '+day(priceDate(s),true);
  const age=Date.now()-t.time;
  return 'Yahoo · '+india(t.time).slice(11,19)+' IST'+(age>=60000?' · delayed':'')
 }
 function priceBars(s){
- const history=s.bars||[],t=latestQuote(s);
+ const history=[...s.bars||[],...extraCloses(s)],t=latestQuote(s);
  if(!t)return history;
- return [...history,[t.day,t.open??s.close,t.high,t.low,t.price,t.volume]]
+ return [...history,[t.day,t.open??settledPrice(s),t.high,t.low,t.price,t.volume]]
 }
 function smallChart(s){
  const data=priceBars(s).slice(-22).map(b=>b[4]);
@@ -107,10 +116,10 @@ function recordTrade(s,t,now=Date.now()){
  if(t.exchange&&!(s.ex==='NSE'?['NSI','NSE']:['BSE','BOM']).includes(t.exchange))return false;
  const date=india(t.time);t.day=date.slice(0,10);
  const clock=date.slice(11,19);
- if(t.day<=M.asof||t.day!==india(now).slice(0,10)||clock<'09:15:00'||clock>'15:30:59')return false;
+ if(t.day<=priceDate(s)||t.day!==india(now).slice(0,10)||clock<'09:15:00'||clock>'15:30:59')return false;
  const prev=quotes.get(s.key);
  if(prev&&(prev.time>t.time||(prev.time===t.time&&prev.price===t.price&&prev.volume===t.volume)))return false;
- if(t.pct==null)t.pct=t.previous?100*(t.price/t.previous-1):t.price===s.close?0:null;
+ if(t.pct==null)t.pct=t.previous?100*(t.price/t.previous-1):t.price===settledPrice(s)?0:null;
  quotes.set(s.key,t);
  return true
 }

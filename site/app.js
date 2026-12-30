@@ -76,7 +76,7 @@ function relief(){
  return `<svg class="relief" viewBox="0 0 900 78" preserveAspectRatio="none" aria-hidden="true"><g stroke="currentColor" stroke-width=".85" fill="none">${lines}</g></svg>`
 }
 function topbar(t,extra=''){
- return `<div class="topbar"><div class="row"><h1>${t}</h1>${extra}</div><div class="row meta"><span class="eod"><i></i>Last close</span><span class="date">${I('calendar-days',15)}${day(M.asof,true)}</span></div></div>`
+ return `<div class="topbar"><div class="row"><h1>${t}</h1>${extra}</div><div class="row meta"><span class="eod"><i></i>Rankings as of</span><span class="date">${I('calendar-days',15)}${day(M.asof,true)}</span></div></div>`
 }
 function noteKey(){return 'strataNote.'+(memberInfo?memberInfo.uid+'.':'')+S.key}
 function deskEditor(profile){
@@ -117,7 +117,7 @@ const match=(r,q)=>[r.sym,r.name,r.sector,r.code,r.ex==='BSE'?r.key.slice(2):nul
 function list(){return publicTable()}
 function lookup(q=''){
  const matches=(q?stocks.filter(r=>match(r,q)).sort((a,b)=>Number(b.sym.startsWith(q.toUpperCase()))-Number(a.sym.startsWith(q.toUpperCase()))):stocks).slice(0,12);
- $('#matches').innerHTML=matches.map(r=>`<button class="match" data-stock="${esc(r.key)}">${badge(r)}<div class="names"><b>${esc(r.sym)}</b><small>${esc(r.name)}</small></div><span>${r.ex}</span><strong>${money(r.close)}</strong></button>`).join('')||'<p>No matching stocks.</p>';icons()
+ $('#matches').innerHTML=matches.map(r=>`<button class="match" data-stock="${esc(r.key)}">${badge(r)}<div class="names"><b>${esc(r.sym)}</b><small>${esc(r.name)}</small></div><span>${r.ex}</span><strong>${money(settledPrice(r))}</strong></button>`).join('')||'<p>No matching stocks.</p>';icons()
 }
 function sourceView(){webSettings()}
 function method(){webMethod()}

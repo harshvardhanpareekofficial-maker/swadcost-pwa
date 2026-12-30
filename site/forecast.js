@@ -51,7 +51,7 @@ function forecastHeader(){
  <div class="verdict"><div><span class="outlookIcon">${I('scan-line',19)}</span><b>${verdict}</b><span>${summary}</span></div><button data-page="Performance">${validation?'Check accuracy':'Model results'} ${I('arrow-right',15)}</button></div>`
 }
 function forecastRail(s){
- if(growthPick(s))return growthRail(s);
+ if(page!=='Stock'&&growthPick(s))return growthRail(s);
  const f=currentBatch(),q=datedForecast(s);
  if(!q)return `<section class="panel fcRail">${title('Price forecast')}<p>${f?'Insufficient recent trading history or a price discontinuity.':'No forecast was locked before the open.'}</p>${act('coverage','View coverage','btn')}</section>`;
  const delta=movePct(q.estimate[2],q.reference),clear=q.low[2]>q.reference||q.high[2]<q.reference;
@@ -75,7 +75,7 @@ function forecastTable(){
  <p>The paper plan uses the actual ${day(f.dates[0])} open if it falls between the stop and target. Those two levels are exit rules. The estimates above are model predictions. No orders are placed.</p></section>`
 }
 function forecastGuide(){
- if(growthPick(S)||page==='Growth'&&growthBatch())return growthGuide();
+ if(page==='Growth'&&growthBatch())return growthGuide();
  modalView(dialogHead('How the forecast works')+`<h3>Three estimates per stock</h3>
  <p>Strata estimates the next session’s opening and closing prices and the following close. It compares the slopes of 10, 20 and 45 trading observations, distance to support and resistance, market moves, volatility and volume. Only data available before the forecast is used.</p>
  <p>The chart shows how the trend changes across 10, 20 or 45 sessions. Its slope is the average fitted rupee change per session divided by the latest close. The dotted projection shows estimated closes. The shaded area scales past errors to the stock’s volatility. Its width uses the 80th percentile of absolute errors on historical top-five picks. It can miss the actual price, especially for less actively traded stocks.</p>

@@ -108,7 +108,7 @@
  .edition .researchExtras>*{grid-column:1!important;grid-row:auto!important;min-width:0;width:100%;margin:0}
  .edition .researchExtras .smallpanel{padding:15px;border:1px solid var(--rule);border-radius:10px}.edition .researchExtras .tech{order:2}
  .edition .researchExtras .score{order:1}.edition .researchExtras .smallpanel:not(.tech){order:3}
- .fcHeading:has(.daySwitch){display:block}
+
  .edition .grid .choices{display:grid;grid-template-columns:1fr;overflow:visible;gap:0}
  .edition .grid .choices .pick{width:100%;min-width:0;min-height:58px;padding:6px 9px}
  .edition .grid .choices .pick .price{display:grid;grid-template-columns:1.12fr 1fr 1fr;align-items:center;gap:6px;flex:1}
