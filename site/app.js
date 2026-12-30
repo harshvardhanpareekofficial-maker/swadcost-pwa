@@ -31,7 +31,7 @@ function badge(r){
  return `<span class="logo" style="background:${color}">${txt}</span>`
 }
 function nav(){
- $('#nav').innerHTML=Object.entries(tabs).map(([t,i])=>`<button data-page="${t}" class="${page===t?'selected':''}">${I(i,17)}<span>${t==="Dashboard"?"Forecasts":t}</span></button>`).join('')
+ $('#nav').innerHTML=Object.entries(tabs).map(([t,i])=>`<button data-page="${t}" class="${page===t||page==='Growth'&&t==='Dashboard'?'selected':''}">${I(i,17)}<span>${t==="Dashboard"?"Forecasts":t}</span></button>`).join('')
 }
 function modalView(content,cls=''){
  app.hidden=true;modal.hidden=false;modal.className='toolpage '+cls;modal.innerHTML=backlink()+content;icons()
@@ -42,7 +42,7 @@ async function start(first=true){
  try{
   let st=await api('status');
   if(!st.ready){if(st.error)throw Error(st.error);app.innerHTML='<div class="loading"><img src="mark.svg" width="47" alt="">'+esc(st.message)+'…</div>';setTimeout(start,900);return}
-  let data=await api('market'),id=(page==='Dashboard'?data.picks[0]?.key:S?.key)||data.picks[0]?.key;
+  let data=await api('market'),id=(page==='Dashboard'?data.daily?.history?.[0]?.rows[0]?.key||data.picks[0]?.key:S?.key)||data.picks[0]?.key;
   stocks=await api('all');M=data;
   if(!stocks.some(r=>r.key===id))id=M.picks[0]?.key||stocks[0]?.key;
   S=await loadDetails(id);await showAddress(false);
@@ -51,7 +51,8 @@ async function start(first=true){
 }
 function render(){
  nav();health();
- if(page==='Dashboard'||page==='Stock')editionPage(page==='Stock');
+ if(page==='Dashboard'&&dailyList())dailyPage();
+ else if(['Dashboard','Stock','Growth'].includes(page))editionPage(page==='Stock');
  else if(page==='History')openArchive();
  else if(page==='Results')editionResults();
  else if(page==='Session')sessionPage();
@@ -135,6 +136,7 @@ async function route(e,internal=false){
  const {page:next,action:a,val,stock}=b.dataset;
  if(next){if(!M)return;filter.p=0;filter.type='All stocks';filter.q='';return next==='History'?visit(next,''):visit(next)}
  if(stock)return visit('Stock',stock);
+ if(a==='dailyStock')return selectDay(val);
  if(a==='account'&&!memberInfo){window.member?.login();return}
  if(!internal&&a==='why')return visit(page,val||S.key,'why');
  if(!internal&&toolsList.includes(a))return visit(page,S.key,a);

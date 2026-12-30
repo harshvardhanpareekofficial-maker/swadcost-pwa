@@ -15,7 +15,9 @@ async function showAddress(scroll=true){
  if(!M)return;
  const token=++detailToken;
  let [dest,key,tool,tab]=location.hash.slice(2).split('/').map(x=>{try{return decodeURIComponent(x)}catch{return ''}});
- page=[...Object.keys(tabs),'Stock'].includes(dest)?dest:'Dashboard';
+ page=[...Object.keys(tabs),'Stock','Growth'].includes(dest)?dest:'Dashboard';
+ if(page==='Dashboard'&&dailyList()&&!tool&&!dailyList().rows.some(x=>x.key===key))key=dailyList().rows[0].key;
+ if(page==='Growth'&&!tool&&!M.picks.some(r=>r.key===key))key=M.picks[0]?.key;
  if(page==='Dashboard'&&!key)key=M.picks[0]?.key;
  if(key&&S?.key!==key&&stocks.some(r=>r.key===key)){
    const rec=await loadDetails(key);if(token!==detailToken)return;S=rec

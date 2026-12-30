@@ -1,0 +1,137 @@
+/* The same three-column order is used in every forecast row. */
+#chart{scroll-margin-top:98px}
+.dayHome{--line:#343332;--number:Plex,monospace;--soft:#aaa9a7}
+.dayHero,.dayStrip,.dayByline,.daySubhead,.dayFocusName,.dayValue,.signalKey,.dayPast,.dayFocus .pair{display:flex;align-items:center;justify-content:space-between}
+.dayHero{position:relative;isolation:isolate;min-height:124px;gap:24px}
+.dayHero .relief{flex:1;position:static;width:32%;height:68px;overflow:hidden;color:var(--cu);opacity:.32}
+.dayHero h1{font:485 clamp(44px,4.2vw,70px)/1.08 News,serif;letter-spacing:-.053em;margin-top:9px}
+.dayHero h1 em{font-weight:425;color:var(--cu);margin-left:5px}
+.daySwitch{display:flex;padding:4px;gap:3px;border:1px solid #383636;border-radius:10px;background:#141516;align-items:stretch;flex-shrink:0}
+.daySwitch button{display:flex;justify-content:center;min-height:34px;white-space:nowrap;font-size:13px;padding:0 16px;border-radius:7px;color:#bfbdba}
+.daySwitch button[aria-pressed=true]{background:#3a281e;color:#ffb07c;box-shadow:inset 0 0 0 1px #7b4930}
+.dayStrip{gap:14px;padding:11px 15px;margin:0 0 16px;border-radius:9px;background:linear-gradient(103deg,#2a211b,#181716 82%);border:1px solid #49372d;font-size:13px;color:#c9c3bc}
+.dayStrip span:first-child{display:flex;align-items:center;gap:10px}
+.dayStrip span:last-child{text-align:right;font-size:12px}
+.dayStrip b{font-weight:580;color:#ffd3b5;white-space:nowrap}
+.dayGrid{display:grid;grid-template-columns:minmax(335px,1.05fr) minmax(418px,1.96fr) minmax(258px,.87fr);gap:14px;align-items:stretch}
+.dayGrid>*,.dayResearch>*{min-width:0}
+.dayGrid .chart:not(.full){padding:16px;display:flex;flex-direction:column;height:auto;min-height:480px;margin:0;max-height:none;overflow:visible;background:#151617}
+.dayGrid .chart:not(.full) #plot{flex:1;min-height:235px}
+.dayGrid .chart .company h2{white-space:normal;overflow-wrap:anywhere}
+.dayRoster,.dayFocus,.dayActuals,.dayInsights{border:1px solid var(--line);border-radius:12px;padding:19px;background:#171819}
+.dayRoster,.dayFocus{display:flex;flex-direction:column}
+.dayRoster{padding:20px 10px 12px}
+.dayRoster .daySubhead{padding:0 9px}
+.daySubhead{gap:10px}
+.daySubhead h2{font:560 16px Inter,sans-serif;letter-spacing:-.04em}
+.daySubhead>span,.dayFocusName span,.dayByline{font:11px var(--number);color:var(--soft)}
+.daySubhead>span{white-space:nowrap}
+.dayRow,.dayColumns{width:100%;display:grid;grid-template-columns:22px minmax(0,1fr) minmax(72px,auto) 88px;gap:6px;align-items:center;padding:0 9px}
+.dayRow{flex:1;min-height:61px;position:relative;border:1px solid transparent;border-top-color:#302f2e;border-radius:0}
+.dayColumns{font-size:11px;color:var(--soft);margin:22px 0 8px}
+.dayColumns>span:first-child{grid-column:1/3}
+.dayColumns>span:not(:first-child),.dayPrice,.dayMove{text-align:right}
+.dayRow:hover{background:#212122;border-radius:8px}
+.dayRow[aria-pressed=true]{border:1px solid #795038;background:linear-gradient(110deg,#39271e,#231e1c);border-radius:8px;box-shadow:inset 3px 0 0 var(--cu);color:#fff1e6}
+.dayRow[aria-pressed=true]+.dayRow{border-top-color:transparent}
+.dayRank{font:11px var(--number);color:#97938e}
+.dayRow[aria-pressed=true] .dayRank{color:var(--cu)}
+.daySym{display:block;font-size:13px;font-weight:650;overflow-wrap:anywhere}
+.daySym small,.dayMove small{display:block;color:var(--soft);font:10px/1.2 var(--number);margin-top:6px}
+.dayPrice,.dayMove{font:13px var(--number);letter-spacing:-.04em}
+.dayMove{font-size:15px}
+.dayMove small{font-size:11px}
+.dayPast{padding:15px 9px 5px;font-size:13px;color:var(--cu);border-top:1px solid var(--line)}
+.dayFocus{background:linear-gradient(145deg,#202635,#17191d 54%);padding:21px}
+.dayFocusName{gap:8px}
+.dayFocusName b{overflow-wrap:anywhere}
+.dayValue{display:block;padding:22px 0;border-bottom:1px solid #3e4148}
+.dayValue>span{color:#c2c7d0;font-size:13px}
+.dayValue strong{display:block;font:450 clamp(33px,2.8vw,49px)/1.2 var(--number);letter-spacing:-.06em;margin:6px 0}
+.dayValue small b{font:14px var(--number);margin-left:3px}
+.dayFacts{display:flex;flex-direction:column;justify-content:space-evenly;flex:1;padding:10px 0}
+.dayFacts .pair{margin:0;padding:6px 0;gap:6px;font-size:12px;color:#c3c5ca}
+.dayFacts .pair strong{color:var(--txt);font:14px var(--number)}
+.dayAction{border-top:1px solid #383a40}
+.dayAction p{font-size:13px;line-height:1.55;color:#c8c8c9}
+.dayAction button,.dayByline button{font:540 12px Inter,sans-serif;color:var(--cu)}
+.dayByline{padding:14px 1px 21px;gap:10px}
+.dayResearch{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin:0}
+.dayResearch .daySubhead{margin-bottom:14px}
+.dayResearch .daySubhead h2{font:505 26px News,serif;letter-spacing:-.04em}
+.dayResearch p{font-size:13px;margin:12px 0 0;color:#bfbcb9;line-height:1.6}
+.leaderLine,.signalKey{display:grid;grid-template-columns:.6fr 1.45fr 1.45fr;align-items:center;gap:16px;border-bottom:1px solid #303031;padding:12px 0}
+.leaderLine span{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:13px;color:#bfbcb9}
+.leaderLine b{color:var(--txt);font-weight:550;overflow-wrap:anywhere}
+.leaderLine i{font:12px var(--number);white-space:nowrap}
+.daySubhead+.leaderLine span,.dayInsights p+.signalKey span{font:11px Inter,sans-serif;color:#bab7b3}
+.signalKey{grid-template-columns:minmax(0,1fr) 78px 88px;font-size:13px;gap:12px}
+.signalKey span:not(:first-child){font:14px var(--number);text-align:right}
+.signalKey i{background:linear-gradient(90deg,var(--cu) var(--base),#79543b var(--base),#79543b var(--bars),#313131 var(--bars));grid-column:1/-1;height:4px;border-radius:4px}
+.dayInsights summary{cursor:pointer;color:var(--cu);font-size:13px;margin-top:16px}
+.dailyArchiveRow{display:grid;grid-template-columns:1.35fr repeat(5,1fr);align-items:center;text-align:right;border-bottom:1px solid #303030;padding:18px 0;gap:12px;font:14px Plex,monospace}
+.dailyArchiveRow>:first-child{text-align:left;overflow-wrap:anywhere;font:560 14px Inter,sans-serif}
+.dailyArchiveRow:first-child,.dailyArchiveRow:first-child b{font:12px Inter,sans-serif;color:var(--sub)}
+@media(max-width:1180px){
+ .dayGrid{grid-template-columns:minmax(301px,.87fr) minmax(0,1.45fr)}
+ .dayFocus{grid-column:1/-1;display:grid;grid-template-columns:1fr 2fr 1.35fr;gap:0 26px;align-items:center}
+ .dayFocusName{grid-column:1;align-self:end}.dayValue{grid-column:1;grid-row:2;padding:8px 0;border:0}
+ .dayFacts{grid-column:2;grid-row:1/3}.dayAction{grid-column:3;grid-row:1/3;border:0}
+ .dayResearch{grid-template-columns:1fr}.dayFocusName{flex-wrap:wrap}
+ .growthCoverage{display:none}
+}
+@media(max-width:840px){
+ .dayHero .relief{display:none}.dayHero{min-height:110px}.dayStrip{align-items:flex-start;flex-direction:column;gap:6px}
+ .dayStrip span:last-child{text-align:left;margin-left:28px}.dayGrid{grid-template-columns:1fr}
+ .dayGrid .chart:not(.full){min-height:390px}
+ .dayFocus{display:flex;gap:0;align-items:stretch}.dayFocusName{align-self:stretch}
+ .dayValue{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:12px 0;border-bottom:1px solid #333}
+ .dayValue strong{font-size:25px;display:inline-block}.dayFacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 15px}
+ .dayFacts .pair:first-child{grid-column:1/-1}.dayAction{border-top:1px solid #333}
+ .dailyArchiveRow{font-size:12px;gap:7px}
+ .dayByline{flex-wrap:wrap}
+}
+@media(max-width:745px){
+ .dayHome{padding-bottom:12px}.dayHero{display:block;padding:18px 0 12px}.dayHero h1{font-size:clamp(34px,9.3vw,50px);margin:9px 0 12px}
+ .daySwitch{width:100%;gap:4px;padding:3px}.daySwitch button{flex:1;min-height:36px}
+ .dayStrip{display:block;font-size:12px;line-height:1.5;padding:10px 12px;margin-bottom:12px}
+ .dayStrip span:first-child{display:block}.dayStrip b{margin-right:3px}.dayStrip .bang{display:none}
+ .dayStrip span:last-child{text-align:left;display:block;margin:4px 0 0;font-size:11px;color:#b7aea7}
+ .dayRoster{padding:16px 6px 9px}.dayRow,.dayColumns{grid-template-columns:20px minmax(0,1fr) minmax(75px,auto) 83px;gap:6px;padding:0 9px}
+ .dayColumns{margin:14px 0 7px}.dayRoster .daySubhead h2{font-size:15px}
+ .dayRoster .dayRow{min-height:60px}.dayPrice{font-size:13px}.dayMove{font-size:15px}
+ .daySym{font-size:13px}.daySym small,.dayMove small{font-size:10.5px;margin-top:4px}
+ .dayPast{padding:13px 10px 6px;min-height:41px}
+ .dayGrid,.dayResearch{gap:12px}.dayGrid .chart:not(.full){padding:12px 10px;min-height:384px}
+ .dayGrid .chart:not(.full) #plot{min-height:194px;max-height:265px}
+ .dayGrid .chart .charticons{flex-shrink:0}.dayGrid .chart .company{flex-wrap:wrap}.dayGrid .chart .company h2{font-size:16px}
+ .dayGrid .quoteArea{flex-wrap:wrap}.dayHome .dayFocus,.dayActuals,.dayInsights{padding:16px}
+ .dayValue{justify-content:flex-start}.dayValue>span{width:100%}.dayValue small{font-size:12px}
+ .dayFacts .pair{flex-direction:column;align-items:flex-start;gap:2px}.dayFacts .pair:first-child{flex-direction:row;align-items:center}
+ .dayResearch .daySubhead h2{font-size:23px}.dayByline{font-size:10px;line-height:1.6;padding:13px 1px}
+ .leaderLine{grid-template-columns:.68fr 1fr 1.05fr;gap:9px}.leaderLine span{align-items:flex-start;flex-direction:column;font-size:12px}
+ .signalKey{grid-template-columns:minmax(0,1fr) 54px 66px;gap:8px}.signalKey>span:first-child{font-size:12px}
+ .histWrap .histTabs{flex-wrap:wrap;gap:6px 12px}.histWrap .histTabs a{font-size:12px;min-height:40px}
+ .dailyArchiveRow{grid-template-columns:1fr 1fr 1fr;text-align:left;gap:12px;padding:14px 0}
+ .dailyArchiveRow:first-child{display:none}.dailyArchiveRow span:before{display:block;font:11px Inter,sans-serif;color:var(--sub);margin-bottom:4px}
+ .dailyArchiveRow span:nth-child(2):before{content:'Forecast'}.dailyArchiveRow span:nth-child(3):before{content:'Open'}.dailyArchiveRow span:nth-child(4):before{content:'Close'}.dailyArchiveRow span:nth-child(5):before{content:'Actual'}.dailyArchiveRow span:nth-child(6):before{content:'After costs'}
+ .edition .researchExtras{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:12px}
+ .edition .researchExtras>*{grid-column:1!important;grid-row:auto!important;min-width:0;width:100%;margin:0}
+ .edition .researchExtras .smallpanel{padding:15px;border:1px solid var(--rule);border-radius:10px}.edition .researchExtras .tech{order:2}
+ .edition .researchExtras .score{order:1}.edition .researchExtras .smallpanel:not(.tech){order:3}
+ .fcHeading:has(.daySwitch){display:block}.fcHeading .daySwitch{margin-top:12px}
+ .edition .grid .choices{display:grid;grid-template-columns:1fr;overflow:visible;gap:0}
+ .edition .grid .choices .pick{width:100%;min-width:0;min-height:58px;padding:6px 9px}
+ .edition .grid .choices .pick .price{display:grid;grid-template-columns:1.12fr 1fr 1fr;align-items:center;gap:6px;flex:1}
+ .edition .grid .choices .pick .price b{font-size:12px;white-space:nowrap}.edition .grid .choices .pick .mobile-sym{overflow-wrap:anywhere}
+ .edition .grid .picks{height:auto;max-height:none}.edition .grid:has(.growRail){display:flex;flex-direction:column}
+ .edition .grid .picks{order:-2}.edition .grid .chart{order:-1}
+ .edition .grid .chart:not(.full){min-height:404px}
+}
+@media(max-width:370px){
+ .dayRow,.dayColumns{grid-template-columns:16px minmax(0,1fr) minmax(66px,auto) 75px;gap:4px;padding:0 6px}
+ .daySym,.dayPrice{font-size:11.5px}.dayMove{font-size:13px}.dayMove small,.daySym small{font-size:10px}
+ .dayResearch .daySubhead h2{font-size:21px}
+ .clockline .lastclose{font-size:9px;white-space:nowrap}.clockline .scanline{font-size:9px;gap:3px}
+ .dayRow .dayRank{font-size:10px}.dayRoster .daySubhead h2{font-size:14px}
+}

@@ -1,5 +1,5 @@
 // Dates in History are part of the URL. An open past edition stays selected on refresh.
-const historyModels={growth:'Growth five',adaptive:'Hybrid trial',prices:'Two-session prices'};
+const historyModels={daily:'Daily five',growth:'4 sessions',adaptive:'Hybrid trial',prices:'2-session prices'};
 let archiveData,archiveToken=0;
 const historyLink=(date,model)=>'#/History/'+encodeURIComponent(date)+'/'+model;
 function validArchive(doc){
@@ -49,28 +49,29 @@ function historyPlan(b){
 }
 function historyPage(doc,saved){
  const [,chosen,mode]=location.hash.slice(2).split('/');
- const model=Object.hasOwn(historyModels,mode)?mode:'growth';
+ const model=Object.hasOwn(historyModels,mode)?mode:(dailyList()?'daily':'growth');
  const prices=doc.prices||[currentBatch(),...(M.forecast?.history||[])].filter(Boolean).map(b=>({...b,date:b.signal,entry:b.dates[0],exit:b.dates[1]}));
- const data={...doc,prices}, batches=data[model],index=chosen?batches.findIndex(b=>b.entry===chosen):0;
+ const daily=(M.daily?.history||[]).map(d=>({...d,date:d.source,exit:d.entry,id:d.entry+(d.lag===2?'~early':'')}));
+ const data={...doc,prices,daily}, batches=data[model],index=chosen?batches.findIndex(b=>(b.id||b.entry)===chosen):0;
  const b=batches[index],trial=doc.trial;
  const controls=`<div class="histTabs">${Object.entries(historyModels).map(([id,label])=>{
    const to=data[id].find(x=>x.entry===b?.entry)||data[id][0];
-   return to?`<a href="${historyLink(to.entry,id)}" ${model===id?'aria-current="page"':''}>${label}</a>`:''
+   return to?`<a href="${historyLink(to.id||to.entry,id)}" ${model===id?'aria-current="page"':''}>${label}</a>`:''
  }).join('')}</div>`;
- const step=(i,icon,label)=>batches[i]?`<a aria-label="${label}" href="${historyLink(batches[i].entry,model)}">${I(icon)}</a>`:`<span aria-hidden="true">${I(icon)}</span>`;
+ const step=(i,icon,label)=>batches[i]?`<a aria-label="${label}" href="${historyLink(batches[i].id||batches[i].entry,model)}">${I(icon)}</a>`:`<span aria-hidden="true">${I(icon)}</span>`;
  const selector=`<div class="histPicker">${step(index+1,'chevron-left','Earlier forecast')}${I('calendar-days',16)}
- <select id="archiveDate" aria-label="Choose forecast by entry date">${!b?'<option selected disabled>Choose another date</option>':''}${batches.map(d=>`<option value="${d.entry}" ${b===d?'selected':''}>${day(d.entry,true)} · locked ${day(d.created.slice(0,10))}</option>`).join('')}</select>
+ <select id="archiveDate" aria-label="Choose forecast by entry date">${!b?'<option selected disabled>Choose another date</option>':''}${batches.map(d=>`<option value="${d.id||d.entry}" ${b===d?'selected':''}>${day(d.entry,true)}${d.lag===2?' · early':''} · locked ${day(d.created.slice(0,10))}</option>`).join('')}</select>
  ${step(index-1,'chevron-right','Later forecast')}</div>`;
  const explanation=model==='adaptive'?hybridExplanation(b,doc):'';
- const summary=model==='prices'?'':historySummary(batches.filter(d=>d.version===b?.version),doc.asof);
+ const summary=['prices','daily'].includes(model)?'':historySummary(batches.filter(d=>d.version===b?.version),doc.asof);
  app.innerHTML=`<section class="histWrap ${model==='prices'?'historyPrices':'historyPlans'}">
   <div class="histTop"><div>${backlink()}<h1>Prediction <em>history.</em></h1></div>
   <div class="histDate"><label for="archiveDate">Entry date · ${batches.length} ${batches.length===1?'list':'lists'}</label>${selector}</div></div>
   <div class="histSwitch">${controls}<button class="textbtn" data-page="Results">Model results ${I('arrow-up-right',15)}</button></div>
   ${saved?'<p class="copper">Saved archive · '+stampTime(doc.updated)+'. Later results may be unavailable.</p>':''}
-  ${b?`<div class="histLine"><span>${I('calendar-days',15)} Prices through <b>${day(b.date,true)}</b></span><span>${I('clock',15)} Locked <b>${stampTime(b.created)}</b></span><span>Entry <b>${day(b.entry,true)}</b> ${I('arrow-right',14)} Exit by <b>${day(b.exit,true)}</b></span></div>${model==='prices'?priceArchive(b):historyPlan(b)}`:'<p>No saved predictions for this date and model. Choose a recorded entry date.</p>'}
+  ${b?`<div class="histLine"><span>${I('calendar-days',15)} Prices through <b>${day(b.date,true)}</b></span><span>${I('clock',15)} Locked <b>${stampTime(b.created)}</b></span><span>Entry <b>${day(b.entry,true)}</b> ${I('arrow-right',14)} Exit by <b>${day(b.exit,true)}</b></span></div>${model==='daily'?dailyArchive(b):model==='prices'?priceArchive(b):historyPlan(b)}`:'<p>No saved predictions for this date and model. Choose a recorded entry date.</p>'}
   ${summary}${explanation}
-  <p class="histUpdated">Paper research · Last archive update ${stampTime(doc.updated)} · Select a symbol for its current chart.</p>
+  <p class="histUpdated">Paper research · Last archive update ${stampTime(model==='daily'?report?.updated||doc.updated:doc.updated)} · Select a symbol for its current chart.</p>
  </section>`;
  $('#archiveDate').onchange=e=>visit('History',e.target.value,model);
  const labels=$$('.histScroll thead th').map(th=>th.textContent);

@@ -7,6 +7,12 @@ async function readData(url,timeout=12000){
 }
 function prepare(d){
  if(!Array.isArray(d.stocks)||!d.stocks.length||!d.dates?.length||!d.comparison?.ready)throw Error('Edition incomplete.');
+ if(d.daily){
+  for(const b of d.daily.history){
+   if(b.rows.length!==5||new Set(b.rows.map(x=>x.key)).size!==5||!(b.source<b.entry&&Date.parse(b.created)<Date.parse(b.entry+'T09:00:00+05:30'))||
+      b.rows.some((r,i)=>!(r.reference>0)||!Number.isFinite(r.estimate)||Math.abs(r.estimate-r.net-d.daily.cost)>.00011||i&&r.estimate>b.rows[i-1].estimate))throw Error('Daily ranking could not be verified.');
+  }
+ }
  const f=d.forecast?.current;
  if(f&&(f.signal!==d.asof||f.rows.length!==5||!f.sheet||f.rows.some((r,i)=>r.key!==d.shortlist[i]||!f.sheet[r.key]||r.estimate.some((p,j)=>p!==f.sheet[r.key].estimate[j]))||!(f.signal<f.dates[0]&&f.dates[0]<f.dates[1])||!(Date.parse(f.created)<Date.parse(f.dates[0]+'T09:15:00+05:30'))))throw Error('Forecast dates or prices are inconsistent.');
  for(const s of d.stocks){
@@ -110,6 +116,7 @@ function health(){
  if(!status||!M)return;
  const state=forecastState();
  let old=state==='Awaiting close data';
+ if((page==='Dashboard'||page==='History')&&dailyList()&&!issue){status.innerHTML=isLate()?'<div class="warning">Cloud check delayed · Last successful scan '+stampTime(report.updated)+'.</div>':'';return}
  if(!issue&&report?.pendingBSE){
    status.innerHTML='<div class="warning">NSE data received for '+day(report.pendingBSE)+'. Waiting for the BSE file. The latest complete prices are from '+day(M.asof,true)+'.</div>';return
  }
@@ -142,7 +149,7 @@ let clockState='';
 function refreshClock(){
  if(!M||!$('#deskclock'))return;
  const state=istDate()+forecastState()+phaseNow();updateGrowthTape();
- if(clockState&&state!==clockState){if(!modal.hidden||$('#chart.full')||page!=='Dashboard')return;clockState=state;render();return}
+ if(clockState&&state!==clockState){if(!modal.hidden||$('#chart.full')||!['Dashboard','Growth'].includes(page))return;clockState=state;render();return}
  clockState=state;
  $('#deskclock').innerHTML=timeStrip();icons()
 }
