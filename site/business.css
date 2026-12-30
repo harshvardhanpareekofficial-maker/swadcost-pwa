@@ -1,0 +1,121 @@
+.bizHome{--soft:#bbb9b7;--line:#323334;--bgcard:#171819}
+.bizTop,.bizTop>span,.bizTitle,.bizTitle h2,.bizQuote,.bizTools,.bizKey,.bizCaption,.bizLink,.bizBand,.bizBand span,.bizBand a,.bizHome p a,.bizPick>span:first-child,.bizTitle>a{display:flex;align-items:center}
+.bizTop{padding:12px 0;font:11px var(--number);gap:12px;color:var(--soft);border-bottom:1px solid var(--line)}
+.bizTop>span{gap:7px}.bizTop button{font-size:11px}.bizTop .feedlink{margin-left:auto}
+.bizHome .dayHero{min-height:116px}
+.bizLink{gap:10px;color:#ffab72;padding:11px 15px;border:1px solid #563d2d;border-radius:8px;background:#251e19;font-size:13px}
+.bizBand{padding:12px 15px;gap:28px;font-size:12px;color:var(--soft);background:linear-gradient(92deg,#1d2020,#191918);border:1px solid #303333;border-radius:10px;margin-bottom:14px}
+.bizBand span{gap:7px}.bizBand b{font:550 14px var(--number);color:#f7f5ee}
+.bizBand a{margin-left:auto;gap:6px;color:#ffaf79;text-decoration:none}
+.bizGrid,.bizBelow{display:grid;gap:14px;grid-template-columns:minmax(314px,1.04fr) minmax(410px,1.86fr) minmax(253px,.89fr)}
+.bizCard{min-width:0;background:var(--bgcard);padding:20px;border:1px solid #343537;border-radius:13px}
+.bizRoster,.bizChart,.bizQuality{display:flex;flex-direction:column;min-height:469px}
+.bizRoster{padding:20px 10px 12px}
+.bizRoster .bizTitle{padding:0 8px}
+.bizTitle{justify-content:space-between;gap:9px}
+.bizTitle h2{font:550 16px/1.3 Inter,sans-serif;letter-spacing:-.03em;gap:7px;overflow-wrap:anywhere}
+.bizTitle>span,.bizTitle>a,.bizQuality small,.bizFoot,.bizKey,.bizCaption,.bizQuote small,.bizTools>span{font:11px/1.45 var(--number);color:var(--soft)}
+.bizTitle>span{white-space:nowrap}
+.bizPick,.bizCols{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 71px 74px;gap:6px;text-align:right;padding:0 10px;align-items:center}
+.bizCols{margin:22px 0 9px;font-size:11px;color:var(--soft)}
+.bizCols>span:first-child{text-align:left}
+.bizPick{flex:1;min-height:58px;border:1px solid transparent;border-top-color:var(--line);font:14px var(--number);letter-spacing:-.035em}
+.bizPick:hover,.bizTools button:hover{background:#242424;border-radius:8px}
+.bizPick[aria-pressed=true]{background:linear-gradient(105deg,#36261c,#231e1b);border:1px solid #785138;border-radius:8px;box-shadow:inset 3px 0 #ff8b46}
+.bizPick[aria-pressed=true]+.bizPick{border-top-color:transparent}
+.bizPick>span:first-child{gap:12px;text-align:left}
+.bizPick i{color:#a4a2a0;font:11px var(--number)}.bizPick[aria-pressed=true] i{color:#f9aa70}
+.bizPick b{font:590 13px Inter,sans-serif;overflow-wrap:anywhere}
+.bizPick small{display:block;color:var(--soft);font:12px var(--number);margin-top:5px}
+.bizPick .bizReturn{margin-top:2px;color:#8dcebb;font-size:10px}.bizPick{min-height:66px}.bizCols{font-size:10.5px}
+.bizFoot{border-top:1px solid var(--line);padding:12px 9px 2px;font-family:Inter,sans-serif}
+.bizChart{scroll-margin-top:95px;background:linear-gradient(170deg,#1a1b1d,#141617)}
+.bizChart .bizTitle h2{font-size:19px}.bizChart .bizTitle h2 button{flex-shrink:0}
+.bizQuote{margin:7px 0;gap:8px 12px;flex-wrap:wrap}
+.bizQuote b{font:530 30px/1.15 Inter,sans-serif;letter-spacing:-.055em}
+.bizQuote span{font:12px var(--number)}
+#bizLive:not(:empty){font:11px var(--number);color:#efb68d;margin-bottom:8px}
+.bizTools{gap:4px;flex-shrink:0}.bizTools>span{margin-right:auto}
+.bizTools button{font:12px Inter,sans-serif;color:#c6c3c0;padding:7px 10px;border-radius:6px;min-height:31px}
+.bizTools button[aria-pressed=true]{background:#392b22;color:#ffb07a}
+.bizTools button:disabled{opacity:.42}
+#bizPlot{position:relative;flex:1;min-height:215px;margin:13px 0 8px}
+#bizPlot svg{position:absolute;inset:0;height:100%;width:100%}
+.bizKey{gap:15px;flex-wrap:wrap;font-family:Inter,sans-serif}
+.bizKey span:before{content:"";display:inline-block;width:14px;vertical-align:middle;margin-right:6px;border-bottom:2px dashed #ffae68}
+.bizKey span:nth-child(2):before{border:1px dashed #9d9bf6;height:8px;background:#282839}
+.bizKey span:last-child:before{height:8px;border:0;background:repeating-linear-gradient(90deg,#56a68b 0 2px,transparent 2px 4px)}
+.bizTechnicals,.bizMini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.bizTechnicals span,.bizMini span,.bizFacts span{display:block;font:11px Inter,sans-serif;color:var(--soft);margin-bottom:5px}
+.bizTechnicals b,.bizMini b,.bizFacts b{font:500 13px var(--number)}
+.bizQuality{background:linear-gradient(145deg,#1e222a,#171819 85%)}
+.bizQuality strong{font:500 clamp(32px,3vw,47px)/1.2 var(--number);letter-spacing:-.07em;margin:19px 0 17px}
+.profitBars>div{display:grid;grid-template-columns:35px 1fr 54px;gap:8px;align-items:center;font:11px var(--number);margin:0 0 11px}
+.profitBars b{text-align:right;font-weight:450}.profitBars i,.profitBars u{height:7px;background:#30363a;border-radius:2px}.profitBars u{display:block;background:#377560}.profitBars>div:last-child u{background:#51deaf}
+.bizQuality small{font-size:10px}
+.bizFacts{flex:1;display:flex;flex-direction:column;justify-content:space-around;border-block:1px solid #33373a;padding:8px 0;margin-top:13px}
+.bizFacts>div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;align-items:center}
+.bizFacts span{font-size:13px;margin:0}
+.bizHome p{font-size:13px;line-height:1.6;color:#c6c5c3;margin:13px 0 0}
+.bizHome p b{color:#f1efe6;font-weight:550}
+.bizHome p a,.bizTitle>a{display:inline-flex;gap:3px;color:#ffaf79;text-decoration:none}
+.bizQuality p{font-size:12px}
+.bizCaption{justify-content:space-between;padding:14px 0;gap:10px;flex-wrap:wrap}
+.bizCaption span:first-child{color:#eeb58c}
+.bizBelow{grid-template-columns:1fr 1fr;margin-bottom:14px}
+.bizBelow .bizTitle h2,.bizRecord .bizTitle h2,.bizMethod .bizTitle h2{font:480 26px/1.14 News,serif;letter-spacing:-.04em}
+.bizHome p.bizRisk{padding:11px 13px;border-left:2px solid #ee9861;background:#221f1c}.bizRisk b{color:#ffab73!important;margin-right:6px}
+.bizHurdles{background:linear-gradient(140deg,#1d2226,#171819 77%)}
+.hurdle,.bizYear{display:grid;grid-template-columns:1.18fr .9fr 1fr;align-items:center;text-align:right;padding:14px 0;gap:12px;border-bottom:1px solid var(--line);font:12px Inter,sans-serif;color:var(--soft)}
+.hurdle>:first-child,.bizYear>:first-child{text-align:left}
+.hurdle b{font:500 21px var(--number);color:#ffaf79}.hurdle small{font:12px var(--number);color:var(--soft)}
+.hurdle strong{font:500 19px var(--number);color:#f1eee9}
+.bizYear{grid-template-columns:1.14fr repeat(3,1fr);padding:11px 0}
+.bizYear b{font:500 13px var(--number);color:#ebe8e5}.bizYear small{font-size:11px}
+.bizMini{grid-template-columns:repeat(3,1fr);padding-top:12px;margin-top:12px}.bizMini b{font-size:14px}
+.fundamentals .bizTitle:not(:first-child){margin-top:24px}
+.bizMethod,.bizRecord{margin-bottom:14px}
+#bizArchive{background:#222326;color:#f3eee9;border:1px solid #383939;padding:8px 12px;border-radius:6px;font:12px Inter,sans-serif}
+@media(max-width:1190px){
+ .bizGrid{grid-template-columns:minmax(295px,1fr) 1.6fr}
+ .bizQuality{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.2fr 1.1fr;gap:5px 26px;min-height:0;align-items:center}
+ .bizQuality .bizTitle{grid-column:1;display:block}.bizQuality strong{grid-row:2;grid-column:1;margin:0}
+ .bizQuality .profitBars{grid-column:2;grid-row:1/3}.bizQuality small{grid-column:2;grid-row:3}
+ .bizQuality .bizFacts{grid-column:3;grid-row:1/4;margin:0;padding:0;border:0}.bizQuality p{grid-column:1;grid-row:3;margin-top:0}
+ .bizBand{gap:14px}.bizPick>span:first-child{gap:7px}
+}
+@media(max-width:960px){
+ .bizTitle h2{font-size:15px}.bizCard{padding:15px}.bizRoster{padding:15px 7px}
+ .bizBelow{grid-template-columns:minmax(0,1fr)}.bizBand{flex-wrap:wrap}
+ .bizTechnicals{grid-template-columns:1fr 1fr}.bizChart .bizTitle{flex-wrap:wrap}
+ .bizPick,.bizCols{padding:0 7px;grid-template-columns:minmax(0,1fr) 63px 70px}
+}
+@media(max-width:760px){
+ .bizGrid{grid-template-columns:minmax(0,1fr)}.bizHome .dayHero{display:flex;min-height:0;gap:5px;justify-content:space-between;padding:17px 0 10px}
+ .bizHome .dayHero h1{font-size:clamp(29px,8.5vw,46px);margin-bottom:0}.bizHome .dayHero .fcKicker{font-size:9px;letter-spacing:0}
+ .bizLink{max-width:105px;font-size:11px;line-height:1.4;padding:7px 8px;gap:0;text-align:left}.bizLink svg{flex-shrink:0}
+ .bizTop{font-size:10px;padding:8px 0;gap:7px;flex-wrap:wrap}.bizTop button{font-size:10px}.bizTop .feedlink svg{display:none}
+ .bizTop .feedlink{font-size:0;gap:4px}.bizTop .feedlink:after{font:10px Inter,sans-serif;content:'Scan status'}
+ .bizBand{display:grid;grid-template-columns:1fr 1.08fr;gap:8px 4px;padding:12px;margin-bottom:10px;font-size:11px}
+ .bizBand b{font-size:12px}.bizBand span{gap:5px}.bizBand a{display:none}
+ .bizRoster{min-height:0}.bizCols{margin:16px 0 7px}.bizPick{min-height:67px}.bizPick>span:first-child{gap:9px}
+ .bizPick,.bizCols{grid-template-columns:minmax(0,1fr) 74px 76px;padding:0 9px}
+ .bizQuality{display:block}.bizQuality .bizTitle{display:flex}.bizQuality strong{display:block;font-size:32px;margin:10px 0 15px}
+ .bizQuality .bizFacts{margin:14px 0 10px;border-block:1px solid var(--line);padding:5px 0}
+ .bizGrid,.bizBelow{gap:11px}.bizCaption{font:11px Inter,sans-serif;gap:5px}
+ .bizKey{font-size:10px;gap:9px}.bizKey span:before{width:11px;margin-right:4px}.bizQuote b{font-size:27px}
+ .bizQuote small{display:block;width:100%}.bizTools button{font-size:11px;padding:8px}
+ .bizHome .bizTitle h2{font-size:22px}.bizRoster .bizTitle h2,.bizQuality .bizTitle h2{font-size:16px}
+ .bizChart .bizTitle h2{font-size:18px}.bizTitle>span{font-size:10px}
+ .hurdle,.bizYear{gap:5px;font-size:11px}.hurdle strong{font-size:16px}.hurdle small{display:block}
+ .bizYear b,.bizMini b{font-size:11.5px}.bizYear small{font-size:10px}.bizYear>:first-child{overflow-wrap:anywhere}
+ .bizMini{gap:11px 5px}.bizRecord select{max-width:115px}.bizHurdles .bizTitle{flex-wrap:wrap}
+ .bizTools button{min-height:36px}.bizChart{min-height:465px}
+}
+@media(max-width:380px){
+ .bizPick,.bizCols{grid-template-columns:minmax(0,1fr) 61px 64px;padding:0 6px;font-size:11px}
+ .bizCols{font-size:9.5px}.bizPick span:not(:first-child){font-size:13px}.bizPick b{font-size:12px}.bizPick small{font-size:11px}
+ .bizPick>span:first-child{gap:6px}.bizHome .dayHero h1{font-size:28px}
+ .bizHome .dayHero .fcKicker{font-size:8px}.bizYear b{font-size:10px}.bizYear small{font-size:9px}.bizCard:not(.bizRoster){padding:12px}
+ .bizTop{gap:3px}.bizTop .quick{padding-inline:3px}
+}

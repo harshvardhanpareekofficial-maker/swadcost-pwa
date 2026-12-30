@@ -10,6 +10,8 @@ const files=[
   "history.js",
   "daily.css",
   "daily.js",
+  "business.js",
+  "business.css",
   "day-bars.json",
   "history.css",
   "history.json",
@@ -42,6 +44,8 @@ const files=[
 ];
 const data=JSON.parse(readFileSync('site/edition.json','utf8'));
 if(data.stocks.some(s=>['factors','without','path','volume','weights','experiments','candidates'].some(k=>k in s)))throw Error('Invalid public snapshot');
+const screen=data.business;
+if(!screen||screen.rows.length!==Math.min(5,screen.trending)||screen.rows.some(r=>!(r.cap>=500&&r.cap<=5000)||r.years.length!==3||r.price!==r.bars.at(-1)[4]||screen.date!==r.bars.at(-1)[0]||!(r.price>r.technical.ma50&&r.technical.month>0)))throw Error('Invalid growth watchlist');
 const daily=data.daily.history[0],bars=JSON.parse(readFileSync('site/day-bars.json','utf8'));
 if(bars.asof!==data.asof||daily.rows.length!==5||new Set(daily.rows.map(q=>q.key)).size!==5||daily.rows.some((q,i)=>!Number.isFinite(q.net)||Math.abs(q.estimate-q.net-data.daily.cost)>.00011||i>0&&daily.rows[i-1].estimate<q.estimate||bars.chart[q.key]?.at(-1)[4]!==data.stocks.find(s=>s.key===q.key)?.close))throw Error('Invalid daily five');
 const growth=data.growth.current;

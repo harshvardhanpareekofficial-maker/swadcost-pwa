@@ -14,7 +14,7 @@ const title=(name,aux='')=>`<div class="paneltitle"><h2>${name}</h2>${aux}</div>
 const stamp=r=>`<span class="chg ${tone(r.change)}">${I(r.change>=0?'trending-up':'trending-down',14)}${pc(r.change)}</span>`;
 const icons=()=>lucide.createIcons({attrs:{'stroke-width':1.8}});
 let M,S,stocks=[],page='Dashboard',section='Overview',sub='Forward test',cohort=0,watch=new Set(JSON.parse(localStorage.strataWatch||'[]')),toastTimer,scanTimer,detailToken=0;
-const tabs={Dashboard:'chart-spline',History:'calendar-days',Session:'activity',Explorer:'scan-search',Watchlist:'star',Results:'chart-no-axes-combined'};
+const tabs={Dashboard:'trending-up',Forecasts:'chart-spline',History:'calendar-days',Session:'activity',Explorer:'scan-search',Watchlist:'star',Results:'chart-no-axes-combined'};
 let filter={q:'',type:'All stocks',sort:'rank',asc:true,p:0};
 const motion=localStorage.getItem('strataMotion')??(matchMedia('(prefers-reduced-motion: reduce)').matches?'off':'on');
 document.body.classList.toggle('still',motion==='off');
@@ -31,7 +31,7 @@ function badge(r){
  return `<span class="logo" style="background:${color}">${txt}</span>`
 }
 function nav(){
- $('#nav').innerHTML=Object.entries(tabs).map(([t,i])=>`<button data-page="${t}" class="${page===t||page==='Growth'&&t==='Dashboard'?'selected':''}">${I(i,17)}<span>${t==="Dashboard"?"Forecasts":t}</span></button>`).join('')
+ $('#nav').innerHTML=Object.entries(tabs).map(([t,i])=>`<button data-page="${t}" class="${page===t||page==='Growth'&&t==='Forecasts'?'selected':''}">${I(i,17)}<span>${t==="Dashboard"?"Growth":t}</span></button>`).join('')
 }
 function modalView(content,cls=''){
  app.hidden=true;modal.hidden=false;modal.className='toolpage '+cls;modal.innerHTML=backlink()+content;icons()
@@ -42,17 +42,18 @@ async function start(first=true){
  try{
   let st=await api('status');
   if(!st.ready){if(st.error)throw Error(st.error);app.innerHTML='<div class="loading"><img src="mark.svg" width="47" alt="">'+esc(st.message)+'…</div>';setTimeout(start,900);return}
-  let data=await api('market'),id=(page==='Dashboard'?data.daily?.history?.[0]?.rows[0]?.key||data.picks[0]?.key:S?.key)||data.picks[0]?.key;
+  let data=await api('market'),id=(page==='Forecasts'?data.daily?.history?.[0]?.rows[0]?.key||data.picks[0]?.key:S?.key)||data.picks[0]?.key;
   stocks=await api('all');M=data;
   if(!stocks.some(r=>r.key===id))id=M.picks[0]?.key||stocks[0]?.key;
-  S=await loadDetails(id);await showAddress(false);
+  S=page==='Dashboard'?(businessStock(data.business?.rows[0])||M.picks[0]):await loadDetails(id);await showAddress(false);
   
  }catch(e){app.innerHTML=`<div class="loading">${esc(e.message)}${act('retry','Try again','btn')}</div>`}
 }
 function render(){
  nav();health();
- if(page==='Dashboard'&&dailyList())dailyPage();
- else if(['Dashboard','Stock','Growth'].includes(page))editionPage(page==='Stock');
+ if(page==='Dashboard')businessPage();
+ else if(page==='Forecasts'&&dailyList())dailyPage();
+ else if(['Forecasts','Stock','Growth'].includes(page))editionPage(page==='Stock');
  else if(page==='History')openArchive();
  else if(page==='Results')editionResults();
  else if(page==='Session')sessionPage();
@@ -136,6 +137,8 @@ async function route(e,internal=false){
  const {page:next,action:a,val,stock}=b.dataset;
  if(next){if(!M)return;filter.p=0;filter.type='All stocks';filter.q='';return next==='History'?visit(next,''):visit(next)}
  if(stock)return visit('Stock',stock);
+ if(a==='company')return selectCompany(val);
+ if(a==='horizon'||a==='boxPlot'||a==='candles')return businessControl(a,val);
  if(a==='dailyStock')return selectDay(val);
  if(a==='account'&&!memberInfo){window.member?.login();return}
  if(!internal&&a==='why')return visit(page,val||S.key,'why');
@@ -159,7 +162,7 @@ async function route(e,internal=false){
  case 'layers':layers();break;
  case 'apply':for(const i of $$('#dialog input'))chartState[i.id.slice(4)]=i.checked;goBack();break;
  case 'expand':$('#chart').classList.toggle('full');document.body.classList.toggle('locked');updateChart();break;
- case 'star':saveStar(S.key);updateChart();break;
+ case 'star':saveStar(S.key);if(page==='Dashboard')businessPage();else updateChart();break;
  case 'watch':saveStar(val);list();break;
  case 'account':accountPage();break;
  case 'signout':await window.member.logout();break;

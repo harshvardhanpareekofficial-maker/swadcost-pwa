@@ -15,7 +15,7 @@ function growthHeader(){
  const g=growthBatch(),v=g.validation,n=g.rows.filter(q=>q.supported).length;
  const old=growthMode()==='Awaiting exchange files';
  return `<div id="deskclock">${timeStrip()}</div><div class="fcHeading"><div><div class="fcKicker">India equities <i></i> Four-session paper test</div>
- <h1>${old?'Tracking':'Growth watch'} <em>${labelDate(g.entry)}</em></h1></div>${relief()}
+ <h1>${old?'Tracking':'Paper plans'} <em>${labelDate(g.entry)}</em></h1></div>${relief()}
  ${dailyList()?dailySwitch():''}<div class="coverage growthCoverage"><button data-action="coverage"><b>${count(M.sizes[0]+M.sizes[1])}</b>listings scanned</button><button data-action="coverage"><b>${count(M.unique)}</b>unique stocks</button><button data-action="coverage"><b>${count(g.screened)}</b>plans ranked ${I('arrow-up-right',13)}</button></div></div>
  <div class="verdict"><div><span class="outlookIcon"><i class="bang">!</i></span><b>Paper only</b><span>${n<5?n+' of five meet both growth tests. The rest are watch only. ':''}${reachHeadline()}</span></div><button data-page="Results">Check results ${I('arrow-right',15)}</button></div>`
 }

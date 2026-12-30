@@ -27,7 +27,7 @@ function datedForecast(s){
 function timeStrip(){
  const fresh=report&&!issue&&!report.pendingBSE&&!isLate();
  return `<div class="clockline"><span><i class="dot ${phaseNow()==='Market open'?'green':''}"></i>${phaseNow()}</span><b>${labelDate(istDate())} ${istDate().slice(0,4)} · ${istClock()} IST</b>
- <span class="lastclose">Last close · ${day(M.asof)}</span><div class="refreshers"><button class="scanline" data-page="Session"><i class="dot ${fresh?'green':''}"></i>${report?(issue?'Cached scan':isLate()?'Cloud delayed':'Cloud scan')+' · '+stampTime(report.updated):'Saved copy'}${I('arrow-up-right',14)}</button>
+ <span class="lastclose">${page==='Forecasts'&&M.daily?'NSE close · '+day(M.daily.asof):'Last close · '+day(M.asof)}</span><div class="refreshers"><button class="scanline" data-page="Session"><i class="dot ${fresh?'green':''}"></i>${report?(issue?'Cached scan':isLate()?'Cloud delayed':'Cloud scan')+' · '+stampTime(report.updated):'Saved copy'}${I('arrow-up-right',14)}</button>
  ${icon('check','refresh-cw','Check for new forecasts','recheck')}</div></div>`
 }
 function forecastHeader(){

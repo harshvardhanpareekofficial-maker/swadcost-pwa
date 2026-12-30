@@ -32,7 +32,7 @@ function attachGraph(r){
 function graph(el,r){
  const W=Math.floor(el.clientWidth),H=Math.floor(el.clientHeight);if(W<170||H<110)return;
  let st=chartState,history=priceBars(r),bars=history.slice(-spans[st.period]),n=bars.length,cs=bars.map(b=>b[4]),last=cs[n-1],start=cs[0],positive=last>=start,col=positive?green:red,line=st.type==='line';
- const f=page==='Dashboard'&&dailyList()?null:datedForecast(r), live=!!latestQuote(r), pred=f&&(!live||latestQuote(r).day===currentBatch()?.dates[0])?f:null;
+ const f=page==='Forecasts'&&dailyList()?null:datedForecast(r), live=!!latestQuote(r), pred=f&&(!live||latestQuote(r).day===currentBatch()?.dates[0])?f:null;
  const horizon=pred?Math.min(122,Math.floor((W-70)*.275)):0;
  const tagWidth=Math.max(60,13+money(last).length*6.9),width=W-tagWidth-4,left=8,edge=width-10-horizon,top=13,bottom=Math.floor(H*.745),vbottom=H-24;
  const x=i=>n<2?(edge+left)/2:left+i*(edge-left)/(n-1)

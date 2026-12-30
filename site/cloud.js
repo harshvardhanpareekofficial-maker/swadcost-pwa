@@ -7,6 +7,7 @@ async function readData(url,timeout=12000){
 }
 function prepare(d){
  if(!Array.isArray(d.stocks)||!d.stocks.length||!d.dates?.length||!d.comparison?.ready)throw Error('Edition incomplete.');
+ if(d.business)checkBusiness(d.business);
  if(d.daily){
   for(const b of d.daily.history){
    if(b.rows.length!==5||new Set(b.rows.map(x=>x.key)).size!==5||!(b.source<b.entry&&Date.parse(b.created)<Date.parse(b.entry+'T09:00:00+05:30'))||
@@ -116,7 +117,7 @@ function health(){
  if(!status||!M)return;
  const state=forecastState();
  let old=state==='Awaiting close data';
- if((page==='Dashboard'||page==='History')&&dailyList()&&!issue){status.innerHTML=isLate()?'<div class="warning">Cloud check delayed · Last successful scan '+stampTime(report.updated)+'.</div>':'';return}
+ if((page==='Dashboard'||page==='Forecasts'||page==='History')&&!issue){status.innerHTML=isLate()?'<div class="warning">Cloud check delayed · Last successful scan '+stampTime(report.updated)+'.</div>':'';return}
  if(!issue&&report?.pendingBSE){
    status.innerHTML='<div class="warning">NSE data received for '+day(report.pendingBSE)+'. Waiting for the BSE file. The latest complete prices are from '+day(M.asof,true)+'.</div>';return
  }
@@ -149,7 +150,7 @@ let clockState='';
 function refreshClock(){
  if(!M||!$('#deskclock'))return;
  const state=istDate()+forecastState()+phaseNow();updateGrowthTape();
- if(clockState&&state!==clockState){if(!modal.hidden||$('#chart.full')||!['Dashboard','Growth'].includes(page))return;clockState=state;render();return}
+ if(clockState&&state!==clockState){if(!modal.hidden||$('#chart.full')||!['Forecasts','Growth'].includes(page))return;clockState=state;render();return}
  clockState=state;
  $('#deskclock').innerHTML=timeStrip();icons()
 }

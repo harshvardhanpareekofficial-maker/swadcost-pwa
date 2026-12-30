@@ -146,14 +146,14 @@ function paintQuotes(){
    $('#chart .quote').innerHTML=quoteRow(S);graph(plot,S);
    if(plot.matches(':hover')&&plot.lastPointer)plot.onpointermove(plot.lastPointer)
  }else if(changedQuotes.has(S.key)&&$('#chart .quote'))$('#chart .quote').innerHTML=quoteRow(S);
- updateGrowthTape();updateDayQuotes();changedQuotes.clear()
+ updateGrowthTape();updateDayQuotes();updateBusinessQuote();changedQuotes.clear()
 }
 function watchPrices(){
  if(!M||!S)return;
  const now=Date.now(),local=india(now),time=local.slice(11,16),date=local.slice(0,10);
  const holiday=report?.updated?.slice(0,10)===date&&report.phase==='Closed';
  const active=!holiday&&date>M.asof&&time>='09:15'&&time<'15:31'&&!document.hidden&&navigator.onLine&&
-              ![0,6].includes(new Date(date+'T12:00Z').getUTCDay())&&['Dashboard','Stock','Growth'].includes(page);
+              ![0,6].includes(new Date(date+'T12:00Z').getUTCDay())&&['Dashboard','Forecasts','Stock','Growth'].includes(page);
  for(const [k,v] of quotes){
    if(v.day<=M.asof||v.day!==date){quotes.delete(k);changedQuotes.add(k)}
  }
@@ -165,7 +165,7 @@ function watchPrices(){
    displayedTrades.clear();wanted.clear();
    return
  }
- const next=new Map([...(page==='Dashboard'&&dailyList()?dailyStocks():M.picks),S].map(s=>[priceSymbol(s),s]));
+ const next=new Map([...(page==='Dashboard'?businessStocks():page==='Forecasts'&&dailyList()?dailyStocks():M.picks),S].map(s=>[priceSymbol(s),s]));
  const removed=[...wanted.keys()].filter(k=>!next.has(k));
  const added=[...next.keys()].filter(k=>!wanted.has(k));
  for(const symbol of removed)displayedTrades.delete(wanted.get(symbol).key);

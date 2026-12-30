@@ -16,7 +16,7 @@ function editionChart(){
  <div class="row charticons">${act('journal',I('notebook-pen',16)+'<span>Notes</span>','journal','aria-label="Notes"')}${chartLink()}${icon('expand','maximize-2','Expand or restore chart')}</div></div>
  <div class="graphbar"><div class="periods">${['1W','1M','2M','3M'].map(k=>act('period',k,k===chartState.period?'active':'',`data-val="${k}"`)).join('')}</div>
  ${act('layers',I('sliders-horizontal',14)+' Indicators','layers')}</div>
- <div id="plot"></div><div class="legend"><span><i class="sample priceline"></i>Price (₹)</span>${chartState.trend?'<span><i class="sample trend"></i>'+chartState.window+'D trend</span>':''}${chartState.avg?'<span><i class="sample avg"></i>SMA 20</span>':''}${page!=='Dashboard'&&datedForecast(r)?'<span><i class="sample projection"></i>2-session forecast</span>':''}<span><i class="sample vol"></i>Volume</span><small>${esc(r.sym)}</small></div>${trendReadout(r)}`
+ <div id="plot"></div><div class="legend"><span><i class="sample priceline"></i>Price (₹)</span>${chartState.trend?'<span><i class="sample trend"></i>'+chartState.window+'D trend</span>':''}${chartState.avg?'<span><i class="sample avg"></i>SMA 20</span>':''}${page!=='Forecasts'&&datedForecast(r)?'<span><i class="sample projection"></i>2-session forecast</span>':''}<span><i class="sample vol"></i>Volume</span><small>${esc(r.sym)}</small></div>${trendReadout(r)}`
 }
 function editionPage(detail=false){
  const countStrong=S.stability;

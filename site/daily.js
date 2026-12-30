@@ -3,7 +3,7 @@ const dailyList=()=>M?.daily?.history?.[0];
 const dailyStocks=()=>dailyList()?.rows.map(q=>stocks.find(s=>s.key===q.key)).filter(Boolean)||[];
 const dayPct=(v,n=4)=>v==null?'—':(v>0?'+':'')+fmt(v,n)+'%';
 function dailySwitch(){
- return `<div class="daySwitch" aria-label="Forecast horizon"><button data-page="Dashboard" aria-pressed="${page==='Dashboard'}">Daily five</button><button data-page="Growth" aria-pressed="${page==='Growth'}">4 sessions</button></div>`
+ return `<div class="daySwitch" aria-label="Forecast horizon"><button data-page="Forecasts" aria-pressed="${page==='Forecasts'}">Daily five</button><button data-page="Growth" aria-pressed="${page==='Growth'}">4 sessions</button></div>`
 }
 function dayStatus(b){
  if(b.entry<=M.daily.asof)return 'Completed';
@@ -82,12 +82,12 @@ function dailyPage(){
 }
 async function selectDay(key){
  const row=dailyList()?.rows.find(q=>q.key===key);
- if(!row||page!=='Dashboard')return;
+ if(!row||page!=='Forecasts')return;
  const token=++detailToken;
  const value=await loadDetails(key);
- if(token!==detailToken||page!=='Dashboard')return;
+ if(token!==detailToken||page!=='Forecasts')return;
  S=value;
- history.replaceState({...history.state},'','#/Dashboard/'+encodeURIComponent(key));
+ history.replaceState({...history.state},'','#/Forecasts/'+encodeURIComponent(key));
  $$('.dayRow').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.val===key)));
  $('.dayFocus').outerHTML=dailyFocus(row,dailyList());
  updateChart();watchPrices();icons();
