@@ -1,11 +1,10 @@
 .bizHome{--soft:#bbb9b7;--line:#323334;--bgcard:#171819}
-.bizTop,.bizTop>span,.bizTitle,.bizTitle h2,.bizQuote,.bizTools,.bizKey,.bizCaption,.bizBand,.bizBand span,.bizBand a,.bizHome p a,.bizPick>span:first-child,.bizTitle>a{display:flex;align-items:center}
+.bizTop,.bizTop>span,.bizTitle,.bizTitle h2,.bizQuote,.bizTools,.bizKey,.bizCaption,.bizBand,.bizBand span,.bizHome p a,.bizPick>span:first-child,.bizTitle>a{display:flex;align-items:center}
 .bizTop{padding:12px 0;font:11px var(--number);gap:12px;color:var(--soft);border-bottom:1px solid var(--line)}
 .bizTop>span{gap:7px}.bizTop button{font-size:11px}.bizTop .feedlink{margin-left:auto}
 .bizHome .dayHero{min-height:116px}
 .bizBand{padding:12px 15px;gap:28px;font-size:12px;color:var(--soft);background:linear-gradient(92deg,#1d2020,#191918);border:1px solid #303333;border-radius:10px;margin-bottom:14px}
 .bizBand span{gap:7px}.bizBand b{font:550 14px var(--number);color:#f7f5ee}
-.bizBand a{margin-left:auto;gap:6px;color:#ffaf79;text-decoration:none}
 .bizGrid,.bizBelow{display:grid;gap:14px;grid-template-columns:minmax(314px,1.04fr) minmax(410px,1.86fr) minmax(253px,.89fr)}
 .bizCard{min-width:0;background:var(--bgcard);padding:20px;border:1px solid #343537;border-radius:13px}
 .bizRoster,.bizChart,.bizQuality{display:flex;flex-direction:column;min-height:469px}
@@ -62,7 +61,7 @@
 .bizCaption{justify-content:space-between;padding:14px 0;gap:10px;flex-wrap:wrap}
 .bizCaption span:first-child{color:#eeb58c}
 .bizBelow{grid-template-columns:1fr 1fr;margin-bottom:14px}
-.bizBelow .bizTitle h2,.bizRecord .bizTitle h2,.bizMethod .bizTitle h2{font:480 26px/1.14 News,serif;letter-spacing:-.04em}
+.bizBelow .bizTitle h2,.bizRecord .bizTitle h2{font:480 26px/1.14 News,serif;letter-spacing:-.04em}
 .bizHome p.bizRisk{padding:11px 13px;border-left:2px solid #ee9861;background:#221f1c}.bizRisk b{color:#ffab73!important;margin-right:6px}
 .bizHurdles{background:linear-gradient(140deg,#1d2226,#171819 77%)}
 .hurdle,.bizYear{display:grid;grid-template-columns:1.18fr .9fr 1fr;align-items:center;text-align:right;padding:14px 0;gap:12px;border-bottom:1px solid var(--line);font:12px Inter,sans-serif;color:var(--soft)}
@@ -73,7 +72,7 @@
 .bizYear b{font:500 13px var(--number);color:#ebe8e5}.bizYear small{font-size:11px}
 .bizMini{grid-template-columns:repeat(3,1fr);padding-top:12px;margin-top:12px}.bizMini b{font-size:14px}
 .fundamentals .bizTitle:not(:first-child){margin-top:24px}
-.bizMethod,.bizRecord{margin-bottom:14px}
+.bizRecord{margin-bottom:14px}
 #bizArchive{background:#222326;color:#f3eee9;border:1px solid #383939;padding:8px 12px;border-radius:6px;font:12px Inter,sans-serif}
 @media(max-width:1190px){
  .bizGrid{grid-template-columns:minmax(295px,1fr) 1.6fr}
@@ -95,7 +94,7 @@
  .bizTop{font-size:10px;padding:8px 0;gap:7px;flex-wrap:wrap}.bizTop button{font-size:10px}.bizTop .feedlink svg{display:none}
  .bizTop .feedlink{font-size:0;gap:4px}.bizTop .feedlink:after{font:10px Inter,sans-serif;content:'Scan status'}
  .bizBand{display:grid;grid-template-columns:1fr 1.08fr;gap:8px 4px;padding:12px;margin-bottom:10px;font-size:11px}
- .bizBand b{font-size:12px}.bizBand span{gap:5px}.bizBand a{display:none}
+ .bizBand b{font-size:12px}.bizBand span{gap:5px}
  .bizRoster{min-height:0}.bizCols{margin:16px 0 7px}.bizPick{min-height:67px}.bizPick>span:first-child{gap:9px}
  .bizPick,.bizCols{grid-template-columns:minmax(0,1fr) 74px 76px;padding:0 9px}
  .bizQuality{display:block}.bizQuality .bizTitle{display:flex}.bizQuality strong{display:block;font-size:32px;margin:10px 0 15px}

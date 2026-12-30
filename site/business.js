@@ -151,19 +151,13 @@ function businessPage(){
  app.innerHTML=`<div class="dayHome bizHome">
  <div class="bizTop"><span><i class="dot green"></i> NSE · ${day(d.date,true)} close</span>${pulseLink()} ${icon('check','refresh-cw','Check for updates')}</div>
  <div class="dayHero"><div><div class="fcKicker">₹500–5,000 crore <i></i> Market cap</div><h1>Growth <em>watch</em></h1></div>${relief()}</div>
- <div class="bizBand"><span><b>${count(d.band)}</b> in range</span><span><b>${count(d.profiles)}</b> profiled</span><span><b>${d.qualified}</b> passed financials</span><span><b>${d.trending}</b> also rising</span><a href="#growth-method" id="readFilters">How we screen ${I('arrow-down',14)}</a></div>
+ <div class="bizBand"><span><b>${count(d.band)}</b> in range</span><span><b>${count(d.profiles)}</b> profiled</span><span><b>${d.qualified}</b> passed financials</span><span><b>${d.trending}</b> also rising</span></div>
  <div class="bizGrid">${businessRoster(d)}${businessGraph(r)}${businessQuality(r)}</div>
  <div class="bizCaption">${cluster?'<span>Concentration · '+cluster[1]+' of '+d.rows.length+' in '+esc(cluster[0])+'.</span>':''}<span>Research watchlist · No guarantee of future returns</span></div>
- ${businessRead(r)}${studyRanks(r)}
+ ${businessRead(r)}
  <section class="bizCard bizRecord">${trackRows(bizUI.archive)}</section>
- <section class="bizCard bizMethod" id="growth-method"><div class="bizTitle"><h2>How we screen</h2>${href('https://www.nseindia.com/all-reports','NSE files')}</div>
- <p>Of ${count(d.band)} listings in the ₹500–5,000 crore range, ${d.profiles} had current company profiles and ${d.statements} had at least three annual statements and quarterly data. Coverage expands as new statements arrive. Financial firms and incomplete records are excluded. Each NSE close creates a dated screen.</p>
- <p>Revenue and profit use the financial provider’s standardised statements. Revenue may differ from sales alone, and net profit is attributable to shareholders. The industry multiple uses each peer’s latest available trailing EPS and the dated NSE close.</p>
- <p>We require profitable years, sales and profit growth of at least 10% last year, diluted EPS growth of 8%, and two-year annualised growth of 10% in sales and profit and 12% in EPS. Latest quarterly sales and earnings must grow at least 8% year on year. We also check ROE of 12% or higher, P/E up to 48, debt/equity up to 1, current ratio of at least 1, positive operating cash flow and two-year cash conversion of at least 60%.</p>
- <p>Companies need regular NSE trading, ₹75 lakh median daily turnover, a positive 20-session return and a close above the 50-day average. We rank the survivors by business growth, cash flow, leverage, valuation, ownership and price signals. Industry P/E is the median for at least four other profitable NSE peers with positive trailing earnings. Sector programmes and selected company disclosures provide context. We assume no unverified subsidy income.</p></section>
  </div>`;
  icons();bizObserver=new ResizeObserver(()=>drawBizPlot(r));bizObserver.observe($('#bizPlot'));drawBizPlot(r);updateBusinessQuote();
- $('#readFilters').onclick=e=>{e.preventDefault();$('#growth-method').scrollIntoView({block:'center'})};
  $('.bizRecord').onchange=e=>{bizUI.archive=Number(e.target.value);$('.bizRecord').innerHTML=trackRows(bizUI.archive)}
 }
 function selectCompany(sym){

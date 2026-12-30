@@ -1,19 +1,5 @@
 // Study metrics are read-only. Neither the live rank nor a saved forecast is changed.
 const studyName=k=>({technical:'Price trends',entropy:'Pattern stability',fundamental:'Financial statements',quality:'Quality & momentum'})[k];
-function studyRanks(stock){
- const study=M.studyReport;
- const q=study?.date===M.business?.date&&study?.rows.find(r=>r.sym===stock.sym);
- if(!q)return '';
- const rows=['technical','entropy','fundamental'].filter(k=>q[k+'21']!=null||q[k+'63']!=null);
- const rank=v=>v==null?'—':fmt(v,0);
- return '<section class="bizCard researchRanks"><div class="bizTitle"><h2>Experimental rankings</h2>'+
-   '<button class="textbtn" data-page="Performance">View tests '+I('arrow-up-right',14)+'</button></div>'+
-   '<p>'+esc(stock.sym)+' · '+day(study.date,true)+' · Higher ranks indicate a stronger model signal among '+count(study.count)+' companies. Each percentile shows relative standing. It does not estimate the chance of a gain.</p>'+
-   '<div class="rankList"><div><span>Model</span><span>21 sessions</span><span>63 sessions</span></div>'+
-   rows.map(k=>'<div><b>'+studyName(k)+'</b><span>'+rank(q[k+'21'])+'</span><span>'+rank(q[k+'63'])+'</span></div>').join('')+
-   (q.quality==null?'':'<p>Quality and momentum percentile <strong>'+rank(q.quality)+'</strong> · '+count(study.quality)+' companies with sufficient financial data.</p>')+
-   '</div></section>'
-}
 function studySummary(){
  const study=M.studyReport;
  if(!study)return '';

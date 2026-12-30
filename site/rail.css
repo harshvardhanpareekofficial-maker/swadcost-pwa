@@ -92,15 +92,12 @@
  .resultLine{font-size:11px;padding:11px 9px}
 }
 @media(prefers-reduced-motion:reduce){#nav button,#homeModes button{transition:none}}
-.researchRanks,.modelStudy{margin-block:16px}
-.researchRanks .bizTitle{flex-wrap:wrap;gap:6px}
-.researchRanks .bizTitle h2,.modelStudy h2{font:500 27px/1.2 News,serif;letter-spacing:-.04em}
-.researchRanks p,.modelStudy p,.modelStudy li{font-size:13px;line-height:1.6;color:#bbb9b7;margin-block:10px}
-.rankList>div,.studyLine{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;text-align:right;font:13px Plex,monospace;border-bottom:1px solid #343536;padding-block:12px}
-.rankList>div :first-child,.studyLine :first-child{text-align:left;font:550 13px Inter,sans-serif}
-.rankList>div:first-child span,.studyLine:first-child span{font:12px Inter,sans-serif;color:#bbb9b7}
-.rankList strong{color:var(--cu)}
-.modelStudy{border:1px solid #353535;padding:22px;border-radius:14px;background:#18191a}
+.modelStudy h2{font:500 27px/1.2 News,serif;letter-spacing:-.04em}
+.modelStudy p,.modelStudy li{font-size:13px;line-height:1.6;color:#bbb9b7;margin-block:10px}
+.studyLine{display:grid;gap:8px;text-align:right;font:13px Plex,monospace;border-bottom:1px solid #343536;padding-block:12px}
+.studyLine :first-child{text-align:left;font:550 13px Inter,sans-serif}
+.studyLine:first-child span{font:12px Inter,sans-serif;color:#bbb9b7}
+.modelStudy{margin-block:16px;border:1px solid #353535;padding:22px;border-radius:14px;background:#18191a}
 .modelStudy h2{margin-top:9px}
 .studyLine{grid-template-columns:1.55fr .85fr .8fr 1fr 1.1fr 1.18fr;align-items:center}
 .modelStudy summary{cursor:pointer;color:#ffab77;padding:9px 0;font-size:13px}
@@ -120,10 +117,7 @@
  .studyLine span:nth-child(4):before{content:"Net total"}
  .studyLine span:nth-child(5):before{content:"Comparison"}
  .studyLine span:nth-child(6):before{content:"Ahead"}
- .rankList>div{grid-template-columns:1.3fr 1fr 1fr}
 }
 @media(max-width:440px){
- .rankList>div:first-child span{font-size:10px}
- .rankList>div :first-child{font-size:11px}
  .studyLine span:first-child{font-size:13px}
 }
